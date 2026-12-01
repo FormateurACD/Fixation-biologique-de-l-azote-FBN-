@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FBN – Fixation biologique de l’azote (v6)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+:root {
+  --bg: #08100d;
+  --surface: #0f1b16;
+  --fg: #eef5f0;
+  --fg-muted: #93aba0;
+  --border: rgba(163, 217, 185, 0.14);
+  --border-strong: rgba(163, 217, 185, 0.28);
+  --emerald: #34d399;
+  --emerald-dark: #059669;
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --coral: #fb7185;
+  --sky: #38bdf8;
+  --shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+  --card-grad: linear-gradient(180deg, rgba(20, 36, 30, 0.86), rgba(15, 27, 22, 0.93));
+  --sub-bg: rgba(10, 19, 16, 0.72);
+  --select-bg: #0c1713;
+  --callout-note-bg: rgba(251, 191, 36, 0.08);
+  --callout-note-fg: #fef3c7;
+  --callout-note-b: #fde68a;
+  --cite-bg: rgba(56, 189, 248, 0.14);
+  --cite-fg: #7dd3fc;
+}
+
+html[data-theme="light"] {
+  --bg: #f3f8f5;
+  --surface: #ffffff;
+  --fg: #0f241b;
+  --fg-muted: #4a6357;
+  --border: rgba(15, 118, 110, 0.16);
+  --border-strong: rgba(15, 118, 110, 0.34);
+  --emerald: #059669;
+  --emerald-dark: #047857;
+  --teal: #0d9488;
+  --amber: #d97706;
+  --coral: #e11d48;
+  --sky: #0284c7;
+  --shadow: 0 12px 28px -12px rgba(15, 36, 27, 0.12);
+  --card-grad: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(247, 252, 249, 0.97));
+  --sub-bg: rgba(236, 248, 241, 0.78);
+  --select-bg: #ffffff;
+  --callout-note-bg: #fffbeb;
+  --callout-note-fg: #451a03;
+  --callout-note-b: #b45309;
+  --cite-bg: rgba(2, 132, 199, 0.12);
+  --cite-fg: #0369a1;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15.5px/1.65 "Inter", system-ui, -apple-system, sans-serif;
+  color: var(--fg);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.cite {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--cite-fg);
+  background: var(--cite-bg);
+  padding: 1px 7px;
+  border-radius: 5px;
+  margin-left: 4px;
+  vertical-align: baseline;
+}
+
+/* Fond animé */
+.animated-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(75px);
+  opacity: 0.36;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.orb-1 {
+  width: 460px; height: 460px;
+  top: -120px; left: -100px;
+  background: radial-gradient(circle, var(--emerald), transparent 70%);
+}
+.orb-2 {
+  width: 520px; height: 520px;
+  bottom: -160px; right: -120px;
+  background: radial-gradient(circle, var(--sky), transparent 70%);
+  animation-delay: -6s;
+}
+.orb-3 {
+  width: 360px; height: 360px;
+  top: 42%; left: 52%;
+  background: radial-gradient(circle, var(--teal), transparent 70%);
+  animation-delay: -11s;
+}
+html[data-theme="light"] .orb { opacity: 0.22; }
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(35px, -25px) scale(1.08); }
+  100% { transform: translate(-25px, 30px) scale(0.96); }
+}
+
+header {
+  position: relative;
+  padding: 32px 24px 26px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 116, 144, 0.12));
+}
+.header-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.theme-btn, .pdf-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-btn:hover { border-color: var(--emerald); transform: translateY(-1px); }
+.pdf-btn {
+  background: linear-gradient(135deg, var(--emerald-dark), var(--teal));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px -6px rgba(5, 150, 105, 0.6);
+}
+.pdf-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  margin-bottom: 10px;
+}
+h1 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(24px, 3.5vw, 33px);
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+header p {
+  margin: 8px 0 0;
+  color: var(--fg-muted);
+  font-size: 14px;
+  max-width: 680px;
+}
+
+/* Barre de navigation avec glissement horizontal fluide, boutons fléchés et drag-to-scroll */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(8, 16, 13, 0.86);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
+}
+html[data-theme="light"] nav { background: rgba(243, 248, 245, 0.9); }
+.nav-wrapper {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+.nav-arrow {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.nav-arrow:hover:not(:disabled) {
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+.nav-arrow:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.nav-inner {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--emerald-dark) transparent;
+  padding-bottom: 4px;
+  cursor: grab;
+  user-select: none;
+}
+.nav-inner.dragging {
+  scroll-behavior: auto;
+  cursor: grabbing;
+}
+.nav-inner::-webkit-scrollbar { height: 5px; }
+.nav-inner::-webkit-scrollbar-track { background: transparent; }
+.nav-inner::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.38);
+  border-radius: 999px;
+}
+nav .nav-inner button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: rgba(128, 128, 128, 0.06);
+  color: var(--fg-muted);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+nav .nav-inner button:hover { color: var(--fg); border-color: var(--border-strong); }
+nav .nav-inner button.on {
+  background: linear-gradient(135deg, var(--emerald-dark), var(--teal));
+  color: #fff;
+  font-weight: 600;
+  border-color: transparent;
+}
+
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+section { display: none; }
+section.on { display: block; animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.c {
+  background: var(--card-grad);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.c-sub {
+  background: var(--sub-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 18px 0 6px;
+}
+
+h2 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  color: var(--fg);
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--emerald), var(--teal));
+}
+h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--emerald);
+}
+
+.box-info {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(45, 212, 191, 0.05));
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: 14px;
+  padding: 15px 18px;
+  margin: 14px 0;
+}
+.k {
+  background: var(--callout-note-bg);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  border-left: 4px solid var(--amber);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 14.5px;
+  margin: 14px 0;
+  color: var(--callout-note-fg);
+}
+.k b { color: var(--callout-note-b); }
+
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  margin: 14px 0 6px;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+label b {
+  color: var(--emerald);
+  font-variant-numeric: tabular-nums;
+  background: rgba(52, 211, 153, 0.14);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.22);
+  outline: none;
+  margin: 4px 0 10px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--emerald);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+}
+
+select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--select-bg);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.a {
+  background: rgba(128, 128, 128, 0.08);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  margin: 4px 6px 4px 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+button.a:hover, button.a.active-btn {
+  background: linear-gradient(135deg, var(--emerald-dark), var(--teal));
+  color: #fff;
+  border-color: transparent;
+}
+
+.b {
+  height: 10px;
+  background: rgba(128, 128, 128, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.b i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--emerald-dark), var(--emerald), var(--teal));
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 14px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+th {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--emerald);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 11px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+
+.g { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.s { color: var(--fg-muted); font-size: 13.5px; }
+.ok { color: var(--emerald); font-weight: 600; }
+.ko { color: var(--coral); font-weight: 600; }
+a { color: var(--sky); text-decoration: none; font-weight: 500; }
+a:hover { text-decoration: underline; }
+svg { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); }
+
+details.c { padding: 14px 18px; margin: 10px 0; border-radius: 14px; }
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 18px; color: var(--emerald); font-weight: 700; }
+details[open] summary::after { content: "−"; }
+
+.bzh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+.bzh-card {
+  background: var(--sub-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.bzh-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.15);
+  color: var(--emerald);
+  margin-bottom: 6px;
+}
+.bzh-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.bzh-pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--fg);
+}
+
+/* Contrôles d'animation biochimique */
+.anim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.anim-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.anim-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.anim-btn:hover, .anim-btn.active {
+  background: linear-gradient(135deg, var(--emerald-dark), var(--teal));
+  color: #fff;
+  border-color: transparent;
+}
+.anim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.vib { animation: v 0.1s infinite; }
+@keyframes v { 0%, 100% { transform: translateX(-2.5px); } 50% { transform: translateX(2.5px); } }
+#ssv .pl { transform-box: fill-box; transform-origin: center; animation: pul 1.5s ease-in-out infinite; }
+#ssv .wg { transform-box: fill-box; transform-origin: center; animation: wig 2.4s ease-in-out infinite; }
+@keyframes pul { 50% { transform: scale(1.45); opacity: 0.6; } }
+@keyframes wig { 50% { transform: translate(3px, -2px) rotate(9deg); } }
+#chain .step-node rect { transition: all 0.2s ease; }
+#chain .step-node:hover rect { filter: brightness(1.14); }
+#chain .step-node.selected rect { stroke: #fde047; stroke-width: 2.5; }
+
+.steps-list { margin: 8px 0 0; padding-left: 20px; }
+.steps-list li { margin: 5px 0; }
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  margin: 5px 0;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--fg);
+}
+.quiz-opt input { accent-color: var(--emerald); }
+
+/* Zone cachée utilisée pour l'export PDF condensé 2 pages A4 */
+#pdfExportSheet {
+  display: none;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+@media print {
+  body > *:not(#pdfExportSheet) { display: none !important; }
+  #pdfExportSheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: Georgia, "Times New Roman", serif;
+    padding: 0;
+    margin: 0;
+  }
+}
+</style>
+</head>
+<body>
+<div class="animated-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="badge-top">Agronomie · Physiologie végétale · Focus Bretagne</div>
+      <h1>Fixation biologique de l’azote (FBN)</h1>
+      <p>BTS ACD · BTS ACSE · Licences pro agricoles — Simulateur interactif, cas d’études bretons et références vérifiées</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️ Mode clair</button>
+      <button type="button" class="pdf-btn" id="pdfBtn" onclick="exportCondensedPDF()">📄 Exporter le cours condensé (2 pages PDF)</button>
+    </div>
+  </div>
+</header>
+<nav aria-label="Navigation des modules">
+  <div class="nav-wrapper">
+    <button type="button" class="nav-arrow" id="navPrev" onclick="scrollNav(-240)" aria-label="Défiler le menu vers la gauche">◀</button>
+    <div class="nav-inner" id="nav"></div>
+    <button type="button" class="nav-arrow" id="navNext" onclick="scrollNav(240)" aria-label="Défiler le menu vers la droite">▶</button>
+  </div>
+</nav>
+<main id="m"></main>
+<div id="pdfExportSheet"></div>
+
+<script>
+const $ = (i) => document.getElementById(i);
+const MODS = ["1 Paradoxe & Cycle","2 Acteurs","3 Symbiose","4 Nodosité","5 Facteurs","6 Quantifier","7 Devenir","8 Rotations","9 Limites","10 Cas Bretagne & France","11 Jeu","12 Quiz","Références"];
+const H = {};
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  html.setAttribute("data-theme", next);
+  $("themeToggle").textContent = next === "dark" ? "☀️ Mode clair" : "🌙 Mode sombre";
+}
+
+/* MODULE 1 : SCHEMA BILAN & PARADOXE */
+H[0] = `<div class="c"><h2>Schéma bilan : le parcours complet de l’azote (N₂)</h2>
+<p>Suivez une molécule de diazote (<b>N₂</b>) depuis l’atmosphère : captée dans la rhizosphère par une bactérie symbiotique (<i>Rhizobium</i>), fixée dans une <b>nodosité</b> (représentée en boule blanche lors de l’initiation nodulaire), remontée dans la tige et les <b>feuilles</b> sous forme d’acides aminés et protéines, puis restituée au <b>sol</b> lorsque les feuilles sont coupées/fauchées et minéralisées (avec intervention des bactéries nitrifiantes comme <i>Nitrobacter</i> produisant le nitrate NO₃⁻) <span class="cite">(Herridge et al., 2008 ; Fustec et al., 2010 ; Kuypers et al., 2018)</span>.</p>
+
+<div id="cycleBilanMount"></div>
+
+<div class="k"><b>Précision microbiologique :</b> Les <b>Rhizobiums</b> (<i>Rhizobium, Bradyrhizobium, Ensifer</i>) fixent le <b>N₂</b> dans les nodosités des légumineuses <span class="cite">(Oldroyd et al., 2011)</span>, tandis que <b><i>Nitrobacter</i></b> oxyde les nitrites (NO₂⁻) en nitrates (NO₃⁻) dans le sol lors de la nitrification <span class="cite">(Kuypers et al., 2018)</span>.</div>
+</div>
+
+<div class="c"><h2>Le paradoxe de l’azote atmosphérique</h2>
+<p>L’azote représente <b>78 % de l’atmosphère</b>, mais la liaison triple <b>N≡N</b> exige environ <b>945 kJ/mol</b> pour être rompue ; les cultures non fixatrices comme le blé absorbent l’azote minéral du sol (NO₃⁻, NH₄⁺) <span class="cite">(Herridge et al., 2008 ; Ladha et al., 2016)</span>.</p>
+
+<div class="box-info"><h3>Pourquoi « agiter » la molécule avec le curseur ci-dessous ?</h3>
+<p style="margin:0">Faire glisser le curseur simule un <b>apport d’énergie</b>. Plus l’énergie monte, plus la molécule N₂ vibre et s’étire jusqu’au seuil de <b>945 kJ/mol</b> nécessaire pour briser la liaison triple <span class="cite">(Herridge et al., 2008)</span>.</p></div>
+
+<svg viewBox="0 0 360 115" id="mol" role="img" aria-label="Molécule N2"></svg>
+<label><span>Énergie apportée (seuil de rupture : 945 kJ/mol)</span> <b id="e1">0 kJ/mol</b></label>
+<input type="range" min="0" max="1000" value="0" oninput="em(this.value)">
+<p id="ev" class="s">Liaison intacte : N₂ inutilisable</p>
+<div class="k"><b>Haber-Bosch vs nitrogénase :</b> l’industrie synthétise l’ammoniac à haute pression et ~400–500 °C, tandis que la <b>nitrogénase</b> bactérienne opère à température ambiante au coût d’environ 16 ATP par N₂ réduit <span class="cite">(Oldroyd et al., 2011 ; Udvardi &amp; Poole, 2013)</span>.</div></div>`;
+
+/* MODULE 2 : ACTEURS */
+H[1] = `<div class="c"><h2>Les acteurs de la symbiose</h2>
+<div class="k">Les légumineuses ne fixent pas N₂ directement : ce sont des bactéries symbiotiques hébergées dans les nodosités qui réduisent N₂ en échange de sucres photosynthétiques et d’un abri <span class="cite">(Oldroyd et al., 2011 ; Masson-Boivin &amp; Sachs, 2018)</span>.</div>
+<p class="s">Cliquez sur une espèce bactérienne pour voir sa compatibilité d’hôte <span class="cite">(Jensen et al., 2012)</span> :</p>
+<div id="bact"></div>
+<table id="ptab"></table></div>
+
+<div class="c box-info"><h2>Intérêt concret pour un agriculteur</h2>
+<p class="s" style="margin:0 0 10px">Sélectionnez une légumineuse pour consulter son intérêt agronomique <span class="cite">(Peoples et al., 2009 ; Lüscher et al., 2014)</span> :</p>
+<select id="ag" onchange="agi()"></select>
+<div id="agt" style="margin-top:12px"></div></div>`;
+
+/* MODULE 3 : SYMBIOSE */
+H[2] = `<div class="c"><h2>Mise en place de la symbiose (étape par étape)</h2>
+<div class="box-info"><h3>Intérêt du curseur « Niveau de détail scientifique »</h3>
+<p style="margin:0">Il adapte l’explication selon vos besoins : <b>Niveau 1</b> = synthèse claire ; <b>Niveau 2</b> = mécanismes cellulaires et molécules ; <b>Niveau 3</b> = approfondissement physiologique pour réviser les contrôles et examens <span class="cite">(Oldroyd et al., 2011 ; Masson-Boivin &amp; Sachs, 2018)</span>.</p></div>
+
+<label><span>Niveau de détail scientifique</span> <b id="dl">2 / 3</b></label>
+<input id="dls" type="range" min="1" max="3" value="2" oninput="stp()">
+<div id="stb" style="margin:10px 0"></div>
+<svg id="ssv" role="img" aria-label="Rendu de la mise en place de la symbiose racinaire"></svg>
+<div id="stx" class="box-info"></div>
+<div id="zoomStep4"></div>
+</div>`;
+
+/* MODULE 4 : NODOSITE & ANIMATION BIOCHIMIQUE ENRICHIE */
+H[3] = `<div class="c"><h2>Fonctionnement biochimique de la nodosité</h2>
+<p class="s">Explorez l’animation interactive de la zone fixatrice de la nodosité (flux de N₂, pouvoir réducteur/ATP, régulation de l’O₂ par la léghémoglobine et assimilation azotée) ou cliquez sur une étape <span class="cite">(Udvardi &amp; Poole, 2013 ; Oldroyd et al., 2011)</span> :</p>
+
+<div class="anim-toolbar">
+  <div class="anim-group">
+    <button type="button" class="anim-btn" id="playPauseBtn" onclick="toggleChainPlay()">⏸ Pause</button>
+    <button type="button" class="anim-btn" id="stepCycleBtn" onclick="cycleChainStep()">⏭ Étape suivante</button>
+    <button type="button" class="anim-btn" id="resetChainBtn" onclick="resetChainView()">↺ Vue globale</button>
+  </div>
+  <div class="anim-group">
+    <span class="s" style="margin-right:4px">Vitesse :</span>
+    <button type="button" class="anim-btn" data-spd="0.5" onclick="setChainSpeed(0.5, this)">0,5×</button>
+    <button type="button" class="anim-btn active" data-spd="1" onclick="setChainSpeed(1, this)">1×</button>
+    <button type="button" class="anim-btn" data-spd="2" onclick="setChainSpeed(2, this)">2×</button>
+  </div>
+</div>
+
+<svg id="chain" viewBox="0 0 760 410" role="img" aria-label="Animation détaillée du fonctionnement biochimique de la nodosité"></svg>
+
+<div class="anim-legend">
+  <span class="legend-item"><i class="legend-dot" style="background:#38bdf8"></i> Flux N₂ / NH₃</span>
+  <span class="legend-item"><i class="legend-dot" style="background:#fde047"></i> ATP &amp; électrons (e⁻)</span>
+  <span class="legend-item"><i class="legend-dot" style="background:#fb7185"></i> Léghémoglobine &amp; zone rose</span>
+  <span class="legend-item"><i class="legend-dot" style="background:#34d399"></i> Acides aminés / Uréides</span>
+</div>
+
+<div id="cx" class="k">Cliquez sur un compartiment ou une étape du schéma biochimique ci-dessus pour détailler son rôle.</div>
+
+<div class="c-sub"><h2>Léghémoglobine : le régulateur d’oxygène</h2>
+<div class="box-info"><h3>Rôle de la léghémoglobine</h3>
+<p style="margin:0">La <b>nitrogénase</b> est sensible à l’oxygène libre, mais les bactéroïdes ont besoin d’O₂ pour respirer et produire l’ATP. La <b>léghémoglobine</b> régule l’oxygène libre à très faible concentration tout en assurant le flux d’O₂ vers les bactéroïdes <span class="cite">(Udvardi &amp; Poole, 2013)</span>.</p></div>
+<svg id="nod" viewBox="0 0 420 265" role="img" aria-label="Nodosité et léghémoglobine"></svg>
+<label><span>Concentration en O₂ libre dans la nodosité</span> <b id="o2v">20 %</b></label>
+<input id="o2s" type="range" min="0" max="100" value="20" oninput="o2()">
+<label><span>Activité de la nitrogénase</span> <b id="nitPct">100 %</b></label>
+<div class="b"><i id="nit"></i></div>
+<p id="lg" class="s" style="margin:6px 0 0"></p></div>
+<p class="s">Équation bilan : N₂ + 8 H⁺ + 8 e⁻ + 16 ATP → 2 NH₃ + H₂ + 16 ADP + 16 Pi <span class="cite">(Udvardi &amp; Poole, 2013)</span>.</p></div>`;
+
+/* MODULE 5 : FACTEURS */
+H[4] = `<div class="c"><h2>Laboratoire des facteurs limitants</h2>
+<div class="g" id="lab"></div>
+<div class="c-sub">
+<label><span>Nodulation</span> <b id="rn">0 %</b></label><div class="b"><i id="bn"></i></div>
+<label><span>Biomasse de la culture</span> <b id="rb">0 %</b></label><div class="b"><i id="bb"></i></div>
+<label><span>Fixation symbiotique globale</span> <b id="rf">0 %</b></label><div class="b"><i id="bf"></i></div>
+<div class="k" id="lx" style="margin-bottom:0"></div>
+</div>
+<div class="box-info"><h3>Rôle du molybdène (Mo) et du phosphore (P)</h3>
+<p style="margin:0">Le molybdène entre dans le <b>cofacteur FeMo</b> de la nitrogénase et devient moins disponible en <b>sol acide</b> ; le phosphore est indispensable au métabolisme énergétique (ATP) <span class="cite">(Udvardi &amp; Poole, 2013 ; Jensen et al., 2012)</span>.</p></div>
+<p class="s">Modèle pédagogique illustratif (optimum thermique ≈ 20–25 °C, pH ≈ 6–7,5) <span class="cite">(Herridge et al., 2008)</span>.</p></div>`;
+
+/* MODULE 6 : QUANTIFIER (REFERENCES REGROUPEES SANS REPETITION PAR LIGNE) */
+H[5] = `<div class="c"><h2>Quantifier la fixation symbiotique</h2>
+<table><thead><tr><th>Culture légumineuse</th><th>Ordre de grandeur FBN (kg N/ha/an)</th><th>Références du tableau</th></tr></thead>
+<tbody>
+<tr><td>Trèfle blanc</td><td>50 – 250</td><td rowspan="5" style="vertical-align:middle"><span class="cite">(Herridge et al., 2008 ; Peoples et al., 2009 ; Anglade et al., 2015 ; Guinet et al., 2020)</span></td></tr>
+<tr><td>Luzerne</td><td>150 – 350</td></tr>
+<tr><td>Féverole</td><td>80 – 250</td></tr>
+<tr><td>Pois protéagineux</td><td>50 – 180</td></tr>
+<tr><td>Soja</td><td>50 – 300</td></tr>
+</tbody></table>
+
+<label><span>Culture étudiée</span></label><select id="cr" onchange="q()"></select>
+<label><span>Biomasse aérienne produite</span> <b id="v1">8 t MS/ha</b></label><input id="bm" type="range" min="2" max="20" step=".5" value="8" oninput="q()">
+<label><span>Teneur en azote de la biomasse</span> <b id="v2">2.5 %</b></label><input id="pn" type="range" min="1.5" max="4" step=".1" value="2.5" oninput="q()">
+<label><span>%Ndfa (part de N issue de l’air)</span> <b id="v3">70 %</b></label><input id="nd" type="range" min="10" max="95" value="70" oninput="q()">
+
+<svg viewBox="0 0 460 156" id="fg" role="img" aria-label="Origine de l’azote et position dans la plage"></svg>
+<p id="qr"></p>
+
+<div class="box-info"><h3>Exemples issus de la littérature scientifique</h3>
+<table>
+<thead><tr><th>Culture &amp; contexte</th><th>Biomasse / Rendement</th><th>%Ndfa</th><th>Azote fixé</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><b>Luzerne (systèmes fourragers européens)</b></td><td>≈ 10–14 t MS/ha/an</td><td>≈ 70–85 %</td><td>≈ 180–320 kg N/ha/an</td><td><a href="https://doi.org/10.1890/14-0666.1" target="_blank" rel="noopener">Anglade et al. (2015)</a></td></tr>
+<tr><td><b>Légumineuses à graines (pois, féverole)</b></td><td>≈ 3–5 t grains/ha</td><td>≈ 60–80 %</td><td>≈ 80–220 kg N/ha</td><td><a href="https://doi.org/10.1007/s13199-009-0014-1" target="_blank" rel="noopener">Peoples et al. (2009)</a></td></tr>
+<tr><td><b>Précédents légumineuses en France</b></td><td>≈ 3–4,5 t grains/ha</td><td>≈ 55–80 %</td><td>≈ 90–210 kg N/ha</td><td><a href="https://doi.org/10.1016/j.eja.2020.126151" target="_blank" rel="noopener">Guinet et al. (2020)</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="box-info"><h3>Origine de la formule et du %Ndfa</h3>
+<p style="margin:0"><b>%Ndfa</b> (<i>Nitrogen derived from the atmosphere</i>) est déterminé par traçage isotopique ¹⁵N ou plante témoin non fixatrice. Le coefficient ~1,3 intègre l’azote racinaire et les rhizodépôts lorsque seules les parties aériennes sont mesurées <span class="cite">(Fustec et al., 2010 ; Anglade et al., 2015)</span>.</p></div></div>`;
+
+/* MODULE 7 : DEVENIR */
+H[6] = `<div class="c"><h2>Devenir de l’azote fixé et restitution</h2>
+<label><span>Culture / mode de valorisation</span></label><select id="cd" onchange="cs()"></select>
+<label><span>Azote fixé total</span> <b id="f0">150 kg/ha</b></label><input id="n0" type="range" min="50" max="300" value="150" oninput="d()">
+<label><span>Part exportée par la récolte</span> <b id="f1">50 %</b></label><input id="n1" type="range" min="0" max="90" value="50" oninput="d()">
+<label><span>Part des résidus minéralisée l’année suivante</span> <b id="f2">40 %</b></label><input id="n2" type="range" min="10" max="80" value="40" oninput="d()">
+
+<svg id="dv" viewBox="0 0 460 112" role="img" aria-label="Répartition de l’azote fixé"></svg>
+<p id="dt"></p>
+
+<div class="box-info"><h3>D’où viennent les chiffres de restitution et d’équivalence ?</h3>
+<p style="margin:0">Les ordres de grandeur d’exportation, de minéralisation des résidus à C/N faible et d’équivalents organiques proviennent des bilans azotés en systèmes à légumineuses et des référentiels de fertilisation <span class="cite">(Fustec et al., 2010 ; Anglade et al., 2015 ; Ladha et al., 2016)</span>.</p></div>
+
+<h3>Parallèle avec le fumier de bovin et le lisier de porc</h3>
+<table><thead><tr><th>Source azotée</th><th>Teneur en N total</th><th>Efficacité année 1</th><th>Comportement</th><th>Sources</th></tr></thead>
+<tbody>
+<tr><td>Fumier de bovin</td><td>≈ 5 – 6 kg N/t</td><td>≈ 10 – 25 %</td><td>Azote surtout organique, minéralisation progressive</td><td rowspan="3" style="vertical-align:middle"><span class="cite">(Fustec et al., 2010 ; Anglade et al., 2015 ; Ladha et al., 2016)</span></td></tr>
+<tr><td>Lisier de porc</td><td>≈ 3 – 5 kg N/m³</td><td>≈ 50 – 70 %</td><td>Fraction ammoniacale élevée, effet plus rapide</td></tr>
+<tr><td>Résidus de légumineuse</td><td>selon biomasse &amp; %N</td><td>≈ 30 – 50 % (des résidus)</td><td>Résidus riches en azote, minéralisation étalée</td></tr>
+</tbody></table>
+<p id="eq" class="k"></p></div>`;
+
+/* MODULE 8 : ROTATIONS (PRIX A LA TONNE) */
+H[7] = `<div class="c"><h2>Systèmes de culture et polyculture-élevage</h2>
+<div class="box-info"><h3>Système de culture et rotation</h3>
+<p style="margin:0">La <b>rotation</b> est la succession des cultures sur une parcelle ; le <b>système de culture</b> associe cette rotation aux choix techniques (fertilisation, travail du sol, protection) <span class="cite">(Jensen et al., 2012 ; Lüscher et al., 2014)</span>.</p></div>
+
+<label><span>Choisir un système à comparer</span></label>
+<select id="ro" onchange="r()"><option>Monoculture : Blé → Blé → Blé</option><option>Grandes cultures : Blé → Féverole → Blé</option><option>Système fourrager : Maïs → Luzerne → Blé</option><option>Polyculture-élevage (boucle complète)</option></select>
+
+<label><span>Prix de l’engrais azoté minéral (ex. ammonitrate ~27–33,5 % N)</span> <b id="pz">500 €/t</b></label>
+<input id="px" type="range" min="350" max="750" step="10" value="500" oninput="r()">
+<p class="s" id="pUnitInfo" style="margin:-4px 0 10px"></p>
+
+<div id="rd"></div>
+<div id="rt"></div>
+<div class="k"><b>Lecture :</b> Les indicateurs de ce tableau sont des repères pédagogiques illustrant l’effet de l’intégration de légumineuses sur l’azote, l’autonomie protéique et les GES <span class="cite">(Anglade et al., 2015 ; Ladha et al., 2016 ; Lüscher et al., 2014)</span>.</div></div>`;
+
+/* MODULE 9 : LIMITES */
+H[8] = `<div class="c"><h2>Les limites et facteurs de risque de la FBN</h2>
+<p class="s">La réussite de la fixation symbiotique dépend des conditions pédoclimatiques et techniques <span class="cite">(Oldroyd et al., 2011 ; Herridge et al., 2008 ; Jensen et al., 2012)</span> :</p>
+<div id="lim"></div></div>`;
+
+/* MODULE 10 : CAS D'ETUDE BRETAGNE & FRANCE */
+H[9] = `<div class="c"><h2>Cas d’étude en Bretagne et en France</h2>
+<p class="s">Contexte pédoclimatique breton : climat océanique humide, sols limoneux ou granitiques souvent acides sans chaulage, élevage laitier/porcin et enjeux de qualité de l’eau <span class="cite">(Lüscher et al., 2014 ; Anglade et al., 2015 ; Guinet et al., 2020 ; Chambre d’Agriculture de Bretagne)</span> :</p>
+<div id="cas"></div></div>`;
+
+/* MODULE 11 : JEU CONSEILLER AGRONOMIQUE */
+H[10] = `<div class="c"><h2>Serious game : conseiller agronomique (contexte breton)</h2>
+<div class="k"><b>Mission :</b> conseillez une exploitation bretonne (sol limoneux, pH initial ~5,9) pour atteindre <b>4 objectifs</b> : marge brute ≥ 800 €/ha, autonomie azotée ≥ 50, autonomie protéique ≥ 40, GES ≤ 1500 kg CO₂e/ha <span class="cite">(Anglade et al., 2015 ; Lüscher et al., 2014)</span>.</div>
+
+<div class="box-info"><h3>Comment jouer ?</h3>
+<ol class="steps-list">
+<li>Choisissez une légumineuse adaptée dans la rotation.</li>
+<li>Décidez du chaulage / de l’inoculation et de la qualité d’implantation.</li>
+<li>Réglez l’apport d’azote minéral sur la légumineuse (0 à 120 kg N/ha).</li>
+<li>Choisissez la gestion des résidus / du couvert d’interculture avant la culture suivante.</li>
+</ol></div>
+
+<label><span>1. Légumineuse introduite</span></label><select id="g1" onchange="gm()"><option value="0">Aucune (blé sur blé / maïs)</option><option value="1">Féverole (hiver ou printemps)</option><option value="2">Association Ray-grass anglais – Trèfle blanc (RGA-TB)</option><option value="3">Luzerne (3 ans, après chaulage)</option></select>
+<label><span>2. Inoculation, chaulage (pH &gt; 6,2) et lit de semences soignés</span></label><select id="g2" onchange="gm()"><option value="1">Oui (pH corrigé + inoculant adapté + sol non tassé)</option><option value="0">Non (sol acide non chaulé / pas d’inoculant)</option></select>
+<label><span>3. Engrais N minéral apporté sur la légumineuse</span> <b id="g3v">0 kg/ha</b></label><input id="g3" type="range" min="0" max="120" step="10" value="0" oninput="gm()">
+<label><span>4. Valorisation des résidus / couvert d’interculture</span></label><select id="g4" onchange="gm()"><option value="1">Restitution raisonnée + couvert légumineuses en zone vulnérable</option><option value="0">Exportation totale et sol nu hivernal</option></select>
+<div class="c-sub" id="gr"></div></div>`;
+
+/* MODULE 12 : AUTO-EVALUATION (10 QUESTIONS) */
+H[11] = `<div class="c"><h2>Auto-évaluation (10 questions)</h2><div id="qz"></div></div>`;
+
+/* MODULE 13 : BIBLIOGRAPHIE VERIFIEE */
+H[12] = `<div class="c"><h2>Références scientifiques et techniques vérifiées</h2>
+<p class="s">Notices officielles (DOI, PubMed, HAL, Terres Inovia, Chambre d’Agriculture de Bretagne) :</p>
+<table id="rf2"></table></div>`;
+
+$('nav').innerHTML = MODS.map((t,i) => `<button type="button" onclick="go(${i})">${t}</button>`).join('');
+$('m').innerHTML = MODS.map((t,i) => `<section id="s${i}">${H[i]}</section>`).join('');
+
+/* BARRE DE NAVIGATION GLISSANTE */
+const navEl = $('nav');
+const prevBtn = $('navPrev');
+const nextBtn = $('navNext');
+
+function updateNavArrows() {
+  if (!navEl) return;
+  prevBtn.disabled = navEl.scrollLeft <= 2;
+  nextBtn.disabled = navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2;
+}
+function scrollNav(delta) {
+  navEl.scrollBy({ left: delta, behavior: 'smooth' });
+}
+navEl.addEventListener('scroll', updateNavArrows, { passive: true });
+window.addEventListener('resize', updateNavArrows);
+
+let isDown = false, startX = 0, scrollStart = 0, hasDragged = false;
+navEl.addEventListener('mousedown', (e) => {
+  isDown = true;
+  hasDragged = false;
+  navEl.classList.add('dragging');
+  startX = e.pageX - navEl.offsetLeft;
+  scrollStart = navEl.scrollLeft;
+});
+window.addEventListener('mouseup', () => {
+  isDown = false;
+  navEl.classList.remove('dragging');
+});
+navEl.addEventListener('mousemove', (e) => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - navEl.offsetLeft;
+  const walk = (x - startX) * 1.3;
+  if (Math.abs(walk) > 4) hasDragged = true;
+  navEl.scrollLeft = scrollStart - walk;
+});
+navEl.addEventListener('click', (e) => {
+  if (hasDragged) {
+    e.stopPropagation();
+    e.preventDefault();
+    hasDragged = false;
+  }
+}, true);
+
+function go(i) {
+  document.querySelectorAll('section').forEach((s,j) => s.classList.toggle('on', i==j));
+  const btns = document.querySelectorAll('nav .nav-inner button');
+  btns.forEach((b,j) => b.classList.toggle('on', i==j));
+  if (btns[i]) {
+    btns[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+  setTimeout(updateNavArrows, 320);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* GÉNÉRATEUR RÉUTILISABLE DU SCHÉMA BILAN (ÉCRAN + EXPORT PDF PAGE 2) */
+function renderCycleBilanSVG(forPrint = false) {
+  const bgSky = forPrint ? '#e0f2fe' : 'url(#skyB)';
+  const bgSoil = forPrint ? '#fef3c7' : 'url(#soilB)';
+  const txtDark = forPrint ? '#0f172a' : '#eef5f0';
+  const cardBg = forPrint ? '#ffffff' : 'rgba(15,27,22,0.94)';
+  const cardBorder = forPrint ? '#047857' : 'rgba(226,232,240,0.55)';
+  const animPart = forPrint ? '' : `<circle r="5.5" fill="#38bdf8"><animateMotion dur="9s" repeatCount="indefinite" path="M 88 74 L 88 260 L 342 264 L 380 190 L 380 92 L 612 92 L 612 240 L 392 292"/></circle>`;
+  const leafAnim = forPrint ? '' : `<animateTransform attributeName="transform" type="translate" values="612,120; 612,162; 612,120" dur="3.8s" repeatCount="indefinite"/>`;
+
+  return `<svg viewBox="0 0 820 390" role="img" aria-label="Schéma bilan du cycle de l'azote avec nodosité blanche" style="${forPrint ? 'border:1px solid #94a3b8;border-radius:8px;background:#ffffff;' : ''}">
+  <defs>
+    <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#07182b"/><stop offset="100%" stop-color="#133b5c"/></linearGradient>
+    <linearGradient id="soilB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b1c10"/><stop offset="100%" stop-color="#120b05"/></linearGradient>
+    <radialGradient id="nodWhite" cx=".35" cy=".3"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient>
+    <marker id="arCyan" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/></marker>
+    <marker id="arEmerald" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/></marker>
+    <marker id="arAmber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker>
+  </defs>
+  <rect width="820" height="190" fill="${bgSky}"/>
+  <rect y="190" width="820" height="200" fill="${bgSoil}"/>
+  <line x1="0" y1="190" x2="820" y2="190" stroke="${forPrint ? '#b45309' : '#5c4028'}" stroke-width="2.5"/>
+  <text x="16" y="24" fill="${forPrint ? '#0369a1' : '#7dd3fc'}" font-size="12" font-weight="700">ATMOSPHÈRE (78 % N₂)</text>
+  <text x="16" y="212" fill="${forPrint ? '#78350f' : '#d6b899'}" font-size="12" font-weight="700">SOL &amp; RHIZOSPHÈRE</text>
+
+  <g transform="translate(88, 70)">
+    <circle r="26" fill="${forPrint ? '#bae6fd' : 'rgba(56,189,248,0.14)'}" stroke="#0284c7" stroke-width="1.5"/>
+    <text y="4" text-anchor="middle" fill="${forPrint ? '#0c4a6e' : '#e0f2fe'}" font-size="14" font-weight="800">N≡N</text>
+    <rect x="-66" y="34" width="132" height="42" rx="8" fill="${cardBg}" stroke="#0284c7"/>
+    <text y="51" text-anchor="middle" fill="${forPrint ? '#0369a1' : '#38bdf8'}" font-size="11" font-weight="700">1. Diazote de l’air</text>
+    <text y="66" text-anchor="middle" fill="${forPrint ? '#334155' : '#cbd5e1'}" font-size="10">Diffuse dans la porosité du sol</text>
+  </g>
+  <path d="M 88 148 L 88 260 L 146 260" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arCyan)"/>
+
+  <g stroke="${forPrint ? '#92400e' : '#d6c29f'}" stroke-width="2.2" fill="none">
+    <path d="M 380 190 C 375 235, 345 275, 315 320"/>
+    <path d="M 380 190 C 380 245, 382 285, 375 340"/>
+    <path d="M 380 190 C 390 235, 420 275, 445 320"/>
+  </g>
+  <circle cx="342" cy="264" r="19" fill="url(#nodWhite)" stroke="#64748b" stroke-width="1.6"/>
+  <circle cx="362" cy="292" r="14" fill="url(#nodWhite)" stroke="#64748b" stroke-width="1.3"/>
+  <text x="342" y="268" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="700">Nodosité</text>
+
+  <rect x="152" y="224" width="168" height="112" rx="10" fill="${cardBg}" stroke="${cardBorder}"/>
+  <text x="236" y="244" text-anchor="middle" fill="${txtDark}" font-size="11.5" font-weight="700">2. Nodosité (blanche)</text>
+  <text x="236" y="262" text-anchor="middle" fill="${txtDark}" font-size="10.2">Symbiose avec Rhizobium</text>
+  <text x="236" y="278" text-anchor="middle" fill="${forPrint ? '#475569' : '#cbd5e1'}" font-size="9.5">Réduction enzymatique (nitrogénase)</text>
+  <text x="236" y="294" text-anchor="middle" fill="${forPrint ? '#475569' : '#cbd5e1'}" font-size="9.5">(Nitrobacter agit plus tard au sol)</text>
+  <text x="236" y="316" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">N₂ → NH₄⁺ assimilable</text>
+
+  <path d="M 358 250 Q 380 225 380 190 L 380 96" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arEmerald)"/>
+
+  <path d="M 380 190 L 380 62" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 380 132 Q 338 112 318 128 Q 342 138 380 140" fill="#15803d"/>
+  <path d="M 380 102 Q 340 82 322 96 Q 346 106 380 110" fill="#16a34a"/>
+  <path d="M 380 118 Q 422 98 442 112 Q 418 122 380 126" fill="#15803d"/>
+  <path d="M 380 84 Q 420 66 438 80 Q 414 90 380 92" fill="#22c55e"/>
+
+  <rect x="290" y="14" width="190" height="48" rx="9" fill="${forPrint ? '#ecfdf5' : 'rgba(6,78,59,0.92)'}" stroke="#059669"/>
+  <text x="385" y="33" text-anchor="middle" fill="${forPrint ? '#065f46' : '#a7f3d0'}" font-size="11" font-weight="700">3. Remontée dans les feuilles</text>
+  <text x="385" y="50" text-anchor="middle" fill="${forPrint ? '#0f172a' : '#ecfdf5'}" font-size="10">Acides aminés → Protéines foliaires</text>
+
+  <path d="M 455 92 L 535 92" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arAmber)"/>
+
+  <g transform="translate(595, 68)">
+    <rect x="-56" y="-22" width="144" height="56" rx="9" fill="${forPrint ? '#fffbeb' : 'rgba(120,53,15,0.92)'}" stroke="#d97706"/>
+    <text x="16" y="-3" text-anchor="middle" fill="${forPrint ? '#92400e' : '#fde68a'}" font-size="11" font-weight="700">4. Coupe / Fauche</text>
+    <text x="16" y="13" text-anchor="middle" fill="${forPrint ? '#0f172a' : '#fef3c7'}" font-size="10">Feuilles et résidus coupés</text>
+    <text x="16" y="27" text-anchor="middle" fill="${forPrint ? '#0f172a' : '#fef3c7'}" font-size="10">retombent à la surface</text>
+  </g>
+  <g transform="translate(612, 144)">
+    <ellipse cx="0" cy="0" rx="12" ry="5" fill="#65a30d" transform="rotate(25)"/>
+    <ellipse cx="22" cy="14" rx="11" ry="4.5" fill="#84cc16" transform="rotate(-18)"/>
+    ${leafAnim}
+  </g>
+  <path d="M 612 104 L 612 216" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arAmber)"/>
+
+  <rect x="476" y="224" width="328" height="142" rx="10" fill="${cardBg}" stroke="#d97706"/>
+  <text x="640" y="244" text-anchor="middle" fill="${forPrint ? '#92400e' : '#fde68a'}" font-size="11.5" font-weight="700">5. Retour au sol &amp; Minéralisation</text>
+  <text x="640" y="263" text-anchor="middle" fill="${txtDark}" font-size="10.2">• Décomposition des feuilles coupées (matière organique)</text>
+  <text x="640" y="280" text-anchor="middle" fill="${txtDark}" font-size="10.2">• Ammonification : N organique → NH₄⁺</text>
+  <text x="640" y="297" text-anchor="middle" fill="${forPrint ? '#0369a1' : '#7dd3fc'}" font-size="10.2" font-weight="600">• Nitrification : Nitrosomonas (NO₂⁻) → Nitrobacter (NO₃⁻)</text>
+  <text x="640" y="317" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">✔ Nitrate (NO₃⁻) disponible pour la culture suivante</text>
+  <text x="640" y="335" text-anchor="middle" fill="${forPrint ? '#475569' : '#93aba0'}" font-size="9.5">(ou dénitrification bactérienne → retour N₂ vers l’air)</text>
+  <text x="640" y="352" text-anchor="middle" fill="${forPrint ? '#334155' : '#cbd5e1'}" font-size="9">Fustec et al. (2010) ; Kuypers et al. (2018)</text>
+
+  <path d="M 476 292 L 395 292" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arEmerald)"/>
+  ${animPart}
+</svg>`;
+}
+$('cycleBilanMount').innerHTML = renderCycleBilanSVG(false);
+
+/* MODULE 2 (RÉFÉRENCE REGROUPÉE PAR TABLEAU / BLOC) */
+const PL = ["Trèfle blanc","Trèfle violet","Luzerne","Pois","Féverole","Soja"];
+const BA = [
+  ["Rhizobium leguminosarum bv. trifolii",[0,1]],
+  ["Rhizobium leguminosarum bv. viciae",[3,4]],
+  ["Ensifer (Sinorhizobium) meliloti",[2]],
+  ["Bradyrhizobium japonicum / diazoefficiens",[5]],
+  ["Mesorhizobium spp. (pois chiche, lotier)",[]]
+];
+$('bact').innerHTML = BA.map((b,i) => `<button type="button" class="a" id="bbtn${i}" onclick="bs(${i})">${b[0]}</button>`).join('');
+function bs(i) {
+  BA.forEach((_, idx) => $('bbtn'+idx).classList.toggle('active-btn', idx === i));
+  $('ptab').innerHTML = `<thead><tr><th>Plante hôte</th><th>Compatibilité symbiotique</th><th>Références</th></tr></thead><tbody>` +
+    PL.map((p,j) => `<tr><td><b>${p}</b></td><td class="${BA[i][1].includes(j)?'ok':'ko'}">${BA[i][1].includes(j)?'✔ Nodulation fonctionnelle':'✘ Pas de nodulation'}</td>` +
+      (j === 0 ? `<td rowspan="${PL.length}" style="vertical-align:middle"><span class="cite">(Oldroyd et al., 2011 ; Jensen et al., 2012 ; Masson-Boivin &amp; Sachs, 2018)</span></td>` : '') +
+      `</tr>`).join('') + `</tbody>`;
+}
+bs(0);
+
+const AGT = {
+  "Trèfle blanc": "Prairie pâturée (association RGA-trèfle blanc en Bretagne) : nourrit les graminées compagnes, réduit les achats d’engrais N et enrichit la ration en protéines <span class='cite'>(Lüscher et al., 2014 ; Chambre d’Agriculture de Bretagne)</span>.",
+  "Trèfle violet": "Prairie de fauche de 2–3 ans : fourrage riche en protéines et bon précédent cultural en élevage <span class='cite'>(Anglade et al., 2015 ; Lüscher et al., 2014)</span>.",
+  "Luzerne": "Forte fixation (150–350 kg N/ha/an), forte autonomie protéique, bon précédent ; exige un chaulage en sol acide pour viser pH > 6,2 <span class='cite'>(Anglade et al., 2015 ; Chambre d’Agriculture de Bretagne)</span>.",
+  "Pois": "Protéagineux sans engrais N : économise de l’azote sur le blé suivant et diversifie la rotation céréalière <span class='cite'>(Peoples et al., 2009 ; Guinet et al., 2020)</span>.",
+  "Féverole": "Protéagineux à fort potentiel : zéro engrais N, effet précédent marqué sur blé tendre d’hiver, allonge la rotation <span class='cite'>(Peoples et al., 2009 ; Guinet et al., 2020)</span>.",
+  "Soja": "Graine riche en protéines (38–40 %) ; inoculation systématique par Bradyrhizobium indispensable, irrigation souvent sécurisante <span class='cite'>(Herridge et al., 2008 ; Terres Inovia)</span>."
+};
+$('ag').innerHTML = PL.map(p => `<option>${p}</option>`).join('');
+function agi() { $('agt').innerHTML = `<p style="margin:0">${AGT[ag.value]}</p>`; }
+agi();
+
+/* MODULE 3 : ZOOM ETAPE 4 UNIQUEMENT SI si === 3 */
+const ST = [
+  ["Exsudats racinaires","La racine libère des flavonoïdes dans la rhizosphère.","Ils attirent les rhizobiums compatibles et activent les gènes nod via NodD.","Chaque espèce de légumineuse émet un mélange spécifique de flavonoïdes."],
+  ["Réponse bactérienne","La bactérie synthétise des molécules signal appelées facteurs Nod.","Ce sont des lipo-chito-oligosaccharides (LCO) codés par les gènes nodABC.","Leur structure chimique détermine la reconnaissance par l’hôte."],
+  ["Reconnaissance racinaire","Les récepteurs du poil absorbant perçoivent les facteurs Nod.","Récepteurs LysM-RLK → oscillations calciques (Ca²⁺) et courbure du poil.","Voie commune de signalisation symbiotique et activation transcriptionnelle."],
+  ["Formation du cordon d’infection","Un conduit tubulaire (cordon d’infection) se forme dans le poil absorbant.","La membrane plasmique et la paroi s’invaginent pour guider les bactéries vers le cortex.","Ce canal guide les bactéries sans déclencher de réponse de défense."],
+  ["Organogenèse de la nodosité","Les cellules du cortex se divisent et forment une nodosité.","Les bactéries se différencient en bactéroïdes et la léghémoglobine apparaît.","La nodosité fonctionnelle présente une coloration rose due à la léghémoglobine."]
+];
+let si = 0;
+function stp() {
+  const d = +$('dls').value;
+  dl.textContent = `${d} / 3`;
+  $('stb').innerHTML = ST.map((s,i) => `<button type="button" class="a ${i==si?'active-btn':''}" onclick="si=${i};stp()">${i+1}. ${s[0].split(' (')[0]}</button>`).join('');
+  $('stx').innerHTML = `<p style="margin:0"><b>Étape ${si+1}/5 — ${ST[si][0]} :</b> ${ST[si][1]} <span class="cite">(Oldroyd et al., 2011)</span></p>` +
+    (d>1 ? `<p style="margin:8px 0 0"><b>Niveau cellulaire :</b> ${ST[si][2]} <span class="cite">(Udvardi &amp; Poole, 2013)</span></p>` : '') +
+    (d>2 ? `<p class="s" style="margin:8px 0 0"><b>Approfondissement :</b> ${ST[si][3]} <span class="cite">(Masson-Boivin &amp; Sachs, 2018)</span></p>` : '');
+
+  $('zoomStep4').innerHTML = (si === 3)
+    ? `<div class="c-sub"><h3>Zoom sur l’étape 4 : qu’est-ce que la formation du cordon d’infection ?</h3><p style="margin:0">C’est un <b>tube intracellulaire</b> qui se forme à partir de l’invagination de la paroi et de la membrane du poil absorbant piégé. Il sert de « tunnel » contrôlé permettant aux bactéries de progresser de cellule en cellule jusqu’au cortex racinaire où s’initie la nodosité <span class="cite">(Oldroyd et al., 2011 ; Masson-Boivin &amp; Sachs, 2018)</span>.</p></div>`
+    : '';
+
+  const n = si;
+  const bc = (x,y,r) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="wg"><ellipse cx="0" cy="2.5" rx="11" ry="5.5" fill="#090302" opacity=".45"/><ellipse rx="10.5" ry="5.2" fill="url(#bac3d)" stroke="#ffcfc4" stroke-opacity=".4" stroke-width=".7"/><ellipse cx="-2.5" cy="-2" rx="4.5" ry="1.4" fill="#fff" opacity=".7"/></g></g>`;
+  const P = 'M238 124C282 119 316 118 342 135', P2 = 'M238 124C282 118 318 110 338 124C350 133 343 149 329 145';
+  const hair = (p) => `<path d="${p}" fill="none" stroke="#16290e" stroke-width="20" stroke-linecap="round" opacity=".55" transform="translate(0 3)"/><path d="${p}" fill="none" stroke="url(#hair3d)" stroke-width="15" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#f7ffe3" stroke-width="3.5" stroke-linecap="round" opacity=".75" transform="translate(0 -3)"/>`;
+  let g = `<defs>
+    <linearGradient id="soil3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2718"/><stop offset=".5" stop-color="#26180e"/><stop offset="1" stop-color="#140c07"/></linearGradient>
+    <linearGradient id="root3d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#244217"/><stop offset=".32" stop-color="#7cb84b"/><stop offset=".55" stop-color="#d9f0b4"/><stop offset=".85" stop-color="#366122"/><stop offset="1" stop-color="#172b0e"/></linearGradient>
+    <linearGradient id="hair3d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8dc6e"/><stop offset=".45" stop-color="#4e8530"/><stop offset="1" stop-color="#203b13"/></linearGradient>
+    <radialGradient id="bac3d" cx=".35" cy=".25"><stop offset="0" stop-color="#ffd0c7"/><stop offset=".45" stop-color="#e11d48"/><stop offset="1" stop-color="#4c0519"/></radialGradient>
+    <radialGradient id="nod3d" cx=".32" cy=".28"><stop offset="0" stop-color="#ffe4e6"/><stop offset=".38" stop-color="#fb7185"/><stop offset=".78" stop-color="#9f1239"/><stop offset="1" stop-color="#4c0519"/></radialGradient>
+    <radialGradient id="glow3d"><stop offset="0" stop-color="#fef08a" stop-opacity=".95"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="460" height="270" fill="url(#soil3d)"/>
+  <rect x="186" y="-8" width="60" height="286" rx="14" fill="url(#root3d)"/>`;
+  g += hair(n>=2 ? P2 : P);
+  if (n == 0) {
+    g += [[295,62],[365,92],[285,205],[375,195]].map((q,i) => bc(q[0],q[1],i*40)).join('');
+    g += [[275,102],[310,152],[342,112],[268,142]].map(q => `<circle class="pl" cx="${q[0]}" cy="${q[1]}" r="11" fill="url(#glow3d)"/>`).join('');
+  }
+  if (n >= 1 && n < 3) {
+    g += [[344,148,20],[360,136,-30],[372,150,50],[352,165,10],[334,158,70]].map(q => bc(q[0],q[1],q[2])).join('');
+    if (n == 1) g += `<circle class="pl" cx="352" cy="148" r="22" fill="none" stroke="#c084fc" stroke-width="2.5"/><text x="322" y="102" fill="#e9d5ff" font-size="12" font-weight="600">Facteurs Nod</text>`;
+  }
+  if (n == 2) g += `<circle class="pl" cx="298" cy="122" r="26" fill="none" stroke="#38bdf8" stroke-width="3"/><text x="276" y="84" fill="#bae6fd" font-size="12.5" font-weight="600">Ca²⁺</text>`;
+  if (n >= 3) {
+    const T = 'M336 139C298 145 278 156 248 168L212 172';
+    g += `<path d="${T}" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><path d="${T}" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round" opacity=".7" transform="translate(0 -1.5)"/>`;
+    g += [[320,145],[294,153],[270,162],[242,170]].map(q => bc(q[0],q[1],22)).join('');
+  }
+  if (n >= 4) {
+    g += `<circle cx="305" cy="206" r="46" fill="url(#nod3d)"/><ellipse cx="288" cy="186" rx="17" ry="8.5" fill="#fff" opacity=".45" transform="rotate(-18 288 186)"/>`;
+  }
+  g += `<rect x="12" y="12" width="295" height="28" rx="8" fill="rgba(8, 16, 13, 0.78)"/><text x="22" y="30" fill="#eef5f0" font-size="12.5" font-weight="600">Étape ${n+1}/5 : ${ST[n][0].split(' (')[0]}</text>`;
+  $('ssv').setAttribute('viewBox','0 0 460 270');
+  $('ssv').innerHTML = g;
+}
+stp();
+
+/* MODULE 4 : ANIMATION BIOCHIMIQUE ENRICHIE DE LA NODOSITÉ */
+const CH = [
+  { id: "n2", title: "1. Entrée du N₂ (78 % air)", color: "#0284c7", x: 30, y: 42, w: 185, h: 52, desc: "Le diazote (N₂) diffuse dans l’espace intercellulaire de la nodosité vers la zone infectée (Udvardi & Poole, 2013)." },
+  { id: "atp", title: "2. Énergie & Électrons (ATP / e⁻)", color: "#d97706", x: 30, y: 128, w: 185, h: 52, desc: "La respiration des bactéroïdes et les sucres végétaux (malate/succinate) fournissent l’ATP (~16 ATP/N₂) et les électrons réduits (Udvardi & Poole, 2013)." },
+  { id: "leg", title: "3. Léghémoglobine (O₂ tamponné)", color: "#e11d48", x: 30, y: 214, w: 185, h: 52, desc: "La léghémoglobine (coloration rose) maintient une concentration très basse en O₂ libre pour protéger la nitrogénase tout en alimentant la respiration (Udvardi & Poole, 2013)." },
+  { id: "nit", title: "4. Complexe Nitrogénase (N₂ → NH₃)", color: "#059669", x: 265, y: 120, w: 225, h: 68, desc: "Dans les bactéroïdes, le complexe enzymatique Fe / MoFe réduit la triple liaison N≡N en ammoniac NH₃ (Udvardi & Poole, 2013)." },
+  { id: "nh4", title: "5. Ammonium (NH₄⁺)", color: "#0d9488", x: 535, y: 62, w: 195, h: 52, desc: "L’ammoniac protoné en NH₄⁺ passe dans le cytoplasme de la cellule végétale (Udvardi & Poole, 2013)." },
+  { id: "gs", title: "6. Assimilation (GS / GOGAT)", color: "#15803d", x: 535, y: 148, w: 195, h: 52, desc: "Intégration rapide de NH₄⁺ dans la glutamine et le glutamate via le cycle GS/GOGAT pour éviter toute toxicité ammoniacale (Udvardi & Poole, 2013)." },
+  { id: "aa", title: "7. Export (Acides aminés / Uréides)", color: "#0369a1", x: 535, y: 234, w: 195, h: 56, desc: "Export vers les parties aériennes (feuilles, tiges, graines) sous forme d’acides aminés (amides) ou d’uréides selon l’espèce (Peoples et al., 2009 ; Udvardi & Poole, 2013)." }
+];
+
+let chainPlaying = true;
+let chainSpeed = 1;
+let activeChainStep = -1;
+
+function buildChainSVG() {
+  const durN2 = (3.4 / chainSpeed).toFixed(2) + 's';
+  const durATP = (2.8 / chainSpeed).toFixed(2) + 's';
+  const durLeg = (3.2 / chainSpeed).toFixed(2) + 's';
+  const durOut = (3.6 / chainSpeed).toFixed(2) + 's';
+
+  $('chain').innerHTML = `<defs>
+    <linearGradient id="nodBgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1914"/>
+      <stop offset="55%" stop-color="#151018"/>
+      <stop offset="100%" stop-color="#091612"/>
+    </linearGradient>
+    <radialGradient id="infectedZoneGrad" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#e11d48" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#9f1239" stop-opacity="0.03"/>
+    </radialGradient>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#fbbf24"/></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#fb7185"/></marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#34d399"/></marker>
+  </defs>
+
+  <rect width="760" height="410" fill="url(#nodBgGrad)"/>
+  <!-- Zone centrale infectée (couleur rose liée à la léghémoglobine) -->
+  <ellipse cx="378" cy="168" rx="145" ry="118" fill="url(#infectedZoneGrad)" stroke="rgba(251,113,133,0.35)" stroke-dasharray="6 4"/>
+  <text x="378" y="66" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">ZONE INFECTÉE (BACTÉROÏDES &amp; LÉGHÉMOGLOBINE ROSE)</text>
+
+  <!-- Micro-bactéroïdes décoratifs dans la zone infectée -->
+  <ellipse cx="322" cy="236" rx="18" ry="8.5" transform="rotate(-18 322 236)" fill="#be123c" fill-opacity="0.55" stroke="#fda4af" stroke-width="1"/>
+  <text x="322" y="239" text-anchor="middle" fill="#ffe4e6" font-size="8.5" font-weight="700" transform="rotate(-18 322 236)">Bactéroïde</text>
+  <ellipse cx="436" cy="236" rx="18" ry="8.5" transform="rotate(16 436 236)" fill="#be123c" fill-opacity="0.55" stroke="#fda4af" stroke-width="1"/>
+  <text x="436" y="239" text-anchor="middle" fill="#ffe4e6" font-size="8.5" font-weight="700" transform="rotate(16 436 236)">Bactéroïde</text>
+
+  <!-- Connexions vectorielles -->
+  <path id="pN2" d="M 215 68 L 265 135" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrSky)"/>
+  <path id="pATP" d="M 215 154 L 265 154" fill="none" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrAmb)"/>
+  <path id="pLeg" d="M 215 240 L 265 174" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrRose)"/>
+  <path id="pNH4" d="M 490 140 L 535 88" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrGrn)"/>
+  <path d="M 632 114 L 632 148" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrGrn)"/>
+  <path d="M 632 200 L 632 234" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrSky)"/>
+
+  <!-- Particules animées -->
+  <g class="anim-particles">
+    <circle r="5" fill="#38bdf8"><animateMotion dur="${durN2}" repeatCount="indefinite" path="M 215 68 L 265 135"/></circle>
+    <circle r="4.5" fill="#fde047"><animateMotion dur="${durATP}" repeatCount="indefinite" path="M 215 154 L 265 154"/></circle>
+    <circle r="4.5" fill="#fde047"><animateMotion dur="${durATP}" begin="1.1s" repeatCount="indefinite" path="M 215 154 L 265 154"/></circle>
+    <circle r="4.5" fill="#fb7185"><animateMotion dur="${durLeg}" repeatCount="indefinite" path="M 215 240 L 265 174"/></circle>
+    <circle r="5" fill="#34d399"><animateMotion dur="${durOut}" repeatCount="indefinite" path="M 490 140 L 535 88 L 632 88 L 632 262"/></circle>
+  </g>
+
+  <!-- Nœuds cliquables -->
+  ${CH.map((c, idx) => `
+    <g class="step-node ${activeChainStep === idx ? 'selected' : ''}" onclick="selectChainStep(${idx})" style="cursor:pointer">
+      <rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="10" fill="${c.color}" fill-opacity="0.9"/>
+      <text x="${c.x + c.w/2}" y="${c.y + c.h/2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">${c.title}</text>
+    </g>
+  `).join('')}
+
+  <!-- Bandeau inférieur de synthèse -->
+  <rect x="24" y="318" width="712" height="74" rx="10" fill="rgba(8, 16, 13, 0.88)" stroke="rgba(163, 217, 185, 0.25)"/>
+  <text x="380" y="340" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">COUPLE ÉNERGÉTIQUE &amp; RÉGULATION OXYGÉNÉE DANS LA NODOSITÉ</text>
+  <text x="380" y="359" text-anchor="middle" fill="#eef5f0" font-size="10.5">N₂ + 8 H⁺ + 8 e⁻ + 16 ATP → 2 NH₃ + H₂ + 16 ADP + 16 Pi (catalysée par la nitrogénase protégée par la léghémoglobine)</text>
+  <text x="380" y="378" text-anchor="middle" fill="#93aba0" font-size="9.8">Cliquez sur chaque étape ou utilisez « Étape suivante » pour inspecter les flux biochimiques (Udvardi &amp; Poole, 2013).</text>
+`;
+
+  applyChainPlayState();
+}
+
+function applyChainPlayState() {
+  const svg = $('chain');
+  if (!svg) return;
+  if (typeof svg.pauseAnimations === 'function' && typeof svg.unpauseAnimations === 'function') {
+    if (chainPlaying) svg.unpauseAnimations();
+    else svg.pauseAnimations();
+  }
+  const btn = $('playPauseBtn');
+  if (btn) btn.textContent = chainPlaying ? '⏸ Pause' : '▶ Lecture';
+}
+
+function toggleChainPlay() {
+  chainPlaying = !chainPlaying;
+  applyChainPlayState();
+}
+
+function setChainSpeed(spd, btnEl) {
+  chainSpeed = spd;
+  document.querySelectorAll('.anim-btn[data-spd]').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  buildChainSVG();
+}
+
+function selectChainStep(idx) {
+  activeChainStep = idx;
+  const item = CH[idx];
+  if (item) {
+    $('cx').innerHTML = `<b>${item.title} :</b> ${item.desc}`;
+  }
+  buildChainSVG();
+}
+
+function cycleChainStep() {
+  activeChainStep = (activeChainStep + 1) % CH.length;
+  selectChainStep(activeChainStep);
+}
+
+function resetChainView() {
+  activeChainStep = -1;
+  chainPlaying = true;
+  $('cx').innerHTML = `Cliquez sur un compartiment ou une étape du schéma biochimique ci-dessus pour détailler son rôle <span class="cite">(Udvardi &amp; Poole, 2013)</span>.`;
+  buildChainSVG();
+}
+
+buildChainSVG();
+
+function o2() {
+  const v = +$('o2s').value;
+  o2v.textContent = `${v} %`;
+  const act = v <= 25 ? 100 : Math.max(0, 100 - (v - 25) * 1.4);
+  nitPct.textContent = `${Math.round(act)} %`;
+  nit.style.width = act + '%';
+  nit.style.background = v <= 25 ? 'linear-gradient(90deg, #e11d48, #fb7185)' : '#64748b';
+  nod.innerHTML = `<rect width="420" height="265" fill="#0b1511"/><ellipse cx="210" cy="132" rx="170" ry="102" fill="${v<=25?'#9f1239':'#5c4028'}" opacity=".65"/><text x="210" y="136" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">${v<=25?'Léghémoglobine active : O₂ régulé':'Excès d’O₂ libre : nitrogénase freinée'}</text>`;
+  lg.innerHTML = (v <= 25
+    ? 'O₂ libre bas : nitrogénase protégée et respiration des bactéroïdes assurée'
+    : 'O₂ libre élevé : nitrogénase inhibée/dégradée') + ' <span class="cite">(Udvardi &amp; Poole, 2013)</span>.';
+}
+o2();
+
+/* MODULE 5 */
+const FA = [
+  ["Température du sol (°C)",5,40,20,1],["pH du sol",4,9,6.5,.1],["Phosphore disponible (%)",0,100,70,1],["Molybdène disponible (%)",0,100,70,1],
+  ["Hydromorphie (%)",0,100,0,1],["Sécheresse (%)",0,100,0,1],["Tassement (%)",0,100,0,1],["Azote minéral du sol (kg N/ha)",0,200,30,5]
+];
+$('lab').innerHTML = FA.map((f,i) => `<div><label><span>${f[0]}</span> <b id="lv${i}">${f[3]}</b></label><input type="range" min="${f[1]}" max="${f[2]}" step="${f[4]}" value="${f[3]}" oninput="L()"></div>`).join('');
+const bell = (x,o,w) => Math.exp(-(((x - o) / w) ** 2));
+function L() {
+  const v = [...document.querySelectorAll('#lab input')].map(x => +x.value);
+  v.forEach((x,i) => $('lv'+i).textContent = x);
+  const t = bell(v[0],22,10), ph = bell(v[1],6.8,1.5), p = .3 + .7 * v[2] / 100, mo = .35 + .65 * v[3] / 100;
+  const h = 1 - .8 * v[4] / 100, s = 1 - .85 * v[5] / 100, ta = 1 - .6 * v[6] / 100, nm = 1 / (1 + (v[7] / 90) ** 2);
+  const nod = 100 * t * ph * p * mo * h * s * ta * (.35 + .65 * nm);
+  const bio = 100 * (.6 + .4 * t) * (.7 + .3 * ph) * (.5 + .5 * p) * (.4 + .6 * s) * (.6 + .4 * h) * (.7 + .3 * ta);
+  const fix = nod * bio / 100 * (.35 + .65 * nm);
+  [['n',nod],['b',bio],['f',fix]].forEach(([k,x]) => {
+    x = Math.max(0, Math.min(100, x));
+    $('r'+k).textContent = Math.round(x) + ' %';
+    $('b'+k).style.width = x + '%';
+  });
+  const m = [['température',t],['pH',ph],['phosphore',p],['molybdène',mo],['hydromorphie',h],['sécheresse',s],['tassement',ta],['azote minéral',.35 + .65 * nm]].sort((a,b) => a[1] - b[1])[0];
+  lx.innerHTML = '<b>Facteur le plus limitant :</b> ' + m[0] + ' <span class="cite">(Herridge et al., 2008 ; Jensen et al., 2012)</span>';
+}
+L();
+
+/* MODULE 6 */
+const CR = [["Trèfle blanc",50,250],["Luzerne",150,350],["Féverole",80,250],["Pois protéagineux",50,180],["Soja",50,300]];
+$('cr').innerHTML = CR.map((c,i) => `<option value="${i}">${c[0]}</option>`).join('');
+function q() {
+  const c = CR[+cr.value], B = +bm.value, P = +pn.value, N = +nd.value;
+  v1.textContent = `${B} t MS/ha`; v2.textContent = `${P} %`; v3.textContent = `${N} %`;
+  const na = B * 1000 * P / 100, air = na * N / 100, f = Math.round(air * 1.3);
+  const W = 412, wa = Math.max(30, Math.min(W - 30, W * (N / 100)));
+  const pos = 24 + Math.max(0, Math.min(1, (f - c[1]) / Math.max(1, (c[2] - c[1])))) * W;
+  fg.innerHTML = `<rect width="460" height="156" fill="#0b1511"/>
+  <rect x="24" y="30" width="${wa}" height="24" rx="6" fill="#34d399"/>
+  <rect x="${24+wa}" y="30" width="${W-wa}" height="24" rx="6" fill="#854d0e"/>
+  <text x="32" y="46" fill="#042f2e" font-size="11.5" font-weight="700">%Ndfa : ${N} %</text>
+  <rect x="24" y="90" width="${W}" height="12" rx="6" fill="#1e293b"/>
+  <circle cx="${pos}" cy="96" r="8.5" fill="#fbbf24"/>
+  <text x="24" y="130" fill="#34d399" font-size="13" font-weight="700">Estimation N fixé : ${f} kg N/ha</text>`;
+  qr.innerHTML = `Résultat : <b>${f} kg N/ha</b> (plage repère ${c[1]}–${c[2]} kg N/ha/an) <span class="cite">(Peoples et al., 2009 ; Anglade et al., 2015)</span>.`;
+}
+q();
+
+/* MODULE 7 */
+const CD = {"Féverole (grain)":[150,60,40],"Pois (grain)":[110,55,40],"Soja (grain)":[150,70,35],"Luzerne (fauche)":[250,65,45],"Trèfle blanc (pâture)":[150,30,50]};
+$('cd').innerHTML = Object.keys(CD).map(k => `<option>${k}</option>`).join('');
+function cs() { const x = CD[cd.value]; n0.value = x[0]; n1.value = x[1]; n2.value = x[2]; d(); }
+function d() {
+  const a = +n0.value, e = a * n1.value / 100, r = a - e, m = r * n2.value / 100, o = r - m;
+  f0.textContent = `${a} kg/ha`; f1.textContent = `${n1.value} %`; f2.textContent = `${n2.value} %`;
+  const w = x => x / a * 412;
+  dv.innerHTML = `<rect width="460" height="112" fill="#0b1511"/>
+  <rect x="24" y="16" width="${w(e)}" height="24" rx="5" fill="#fbbf24"/>
+  <rect x="${24+w(e)}" y="16" width="${w(m)}" height="24" fill="#10b981"/>
+  <rect x="${24+w(e)+w(m)}" y="16" width="${w(o)}" height="24" rx="5" fill="#854d0e"/>
+  <text x="24" y="68" font-size="11.5" fill="#eef5f0">Exporté : ${Math.round(e)} kg · Minéralisé N+1 : ${Math.round(m)} kg · Humus : ${Math.round(o)} kg</text>`;
+  dt.innerHTML = `Sur <b>${a} kg N/ha</b> fixés, environ <b>${Math.round(m)} kg N/ha</b> sont minéralisés pour la culture suivante <span class="cite">(Fustec et al., 2010 ; Anglade et al., 2015)</span>.`;
+  eq.innerHTML = `<b>Équivalence indicative :</b> ≈ <b>${Math.round(m/1.1)} t de fumier de bovin</b> ou <b>${Math.round(m/2.2)} m³ de lisier de porc</b> <span class="cite">(Ladha et al., 2016)</span>.`;
+}
+d();
+
+/* MODULE 8 : PRIX A LA TONNE (RÉFÉRENCE REGROUPÉE SUR UNE COLONNE) */
+const RO = [[180,4.5,1900,5],[110,3.8,1500,45],[100,3.5,1400,55],[90,3.0,1100,75]];
+const RD = [
+  ["Monoculture Blé → Blé → Blé","Dépendance élevée aux engrais minéraux et pression bioagresseurs plus forte <span class='cite'>(Ladha et al., 2016 ; Jensen et al., 2012)</span>."],
+  ["Rotation Blé → Féverole → Blé","Fixation sans engrais sur la féverole et effet précédent sur la céréale suivante <span class='cite'>(Peoples et al., 2009 ; Guinet et al., 2020)</span>."],
+  ["Rotation Maïs → Luzerne → Blé","Forte fixation pluriannuelle, protéines fourragères et réduction des apports azotés <span class='cite'>(Anglade et al., 2015 ; Lüscher et al., 2014)</span>."],
+  ["Polyculture-élevage breton","Boucle entre prairies RGA-trèfle blanc / luzerne, troupeau laitier, effluents organiques et cultures <span class='cite'>(Lüscher et al., 2014 ; Chambre d’Agriculture de Bretagne)</span>."]
+];
+function r() {
+  const i = ro.selectedIndex, x = RO[i], prixTonne = +px.value;
+  const prixKgN = prixTonne / 270;
+  pz.textContent = `${prixTonne} €/t`;
+  pUnitInfo.innerHTML = `Soit environ <b>${prixKgN.toFixed(2)} €/kg N</b> sur la base d’un engrais titrant 27 % N (270 kg N/t) ; en France, les engrais azotés minéraux se situent autour de 440–600 €/t selon la forme <span class="cite">(Ladha et al., 2016)</span>.`;
+  rd.innerHTML = `<div class="k"><b>${RD[i][0]} :</b> ${RD[i][1]}</div>`;
+  rt.innerHTML = `<thead><tr><th>Indicateur</th><th>Valeur</th><th>Références du tableau</th></tr></thead><tbody>
+    <tr><td>Engrais N moyen</td><td><b>${x[0]} kg N/ha/an</b></td><td rowspan="5" style="vertical-align:middle"><span class="cite">(Anglade et al., 2015 ; Ladha et al., 2016 ; Jensen et al., 2012 ; Lüscher et al., 2014)</span></td></tr>
+    <tr><td>Coût fertilisation N</td><td><b>${Math.round(x[0]*prixKgN)} €/ha/an</b></td></tr>
+    <tr><td>IFT moyen</td><td><b>${x[1]}</b></td></tr>
+    <tr><td>GES</td><td><b>${x[2]} kg CO₂e/ha/an</b></td></tr>
+    <tr><td>Autonomie protéique</td><td><b>${x[3]} %</b></td></tr>
+  </tbody>`;
+}
+r();
+
+/* MODULE 9 : LIMITES */
+const LI = [
+  ["Sécheresse et stress hydrique","Réduit la photosynthèse et l’alimentation des nodosités en sucres <span class='cite'>(Herridge et al., 2008)</span>."],
+  ["Acidité des sols (fréquente en Bretagne)","Limite la survie des rhizobiums et la disponibilité du molybdène ; un chaulage est requis pour viser pH > 6,2 <span class='cite'>(Jensen et al., 2012 ; Chambre d’Agriculture de Bretagne)</span>."],
+  ["Excès d’eau et hydromorphie hivernale","Diminue l’oxygénation racinaire nécessaire au fonctionnement nodulaire <span class='cite'>(Udvardi &amp; Poole, 2013)</span>."],
+  ["Carence en phosphore","Limite la fourniture d’ATP nécessaire à la réduction de N₂ <span class='cite'>(Udvardi &amp; Poole, 2013)</span>."],
+  ["Absence d’inoculant compatible","Peut freiner la nodulation lors de l’introduction d’une nouvelle espèce comme le soja ou la luzerne <span class='cite'>(Oldroyd et al., 2011)</span>."]
+];
+$('lim').innerHTML = LI.map(l => `<details class="c"><summary>${l[0]}</summary><p class="s" style="margin:8px 0 0">${l[1]}</p></details>`).join('');
+
+/* MODULE 10 : CAS D'ETUDE EN BRETAGNE ET EN FRANCE */
+const CAS_BZH = [
+  {
+    tag: "Bretagne · Bovin laitier (Finistère / Ille-et-Vilaine)",
+    title: "1. Association Ray-grass anglais – Trèfle blanc (RGA-TB)",
+    metrics: ["Fixation : 120–200 kg N/ha/an", "Économie engrais : 80–120 kg N/ha", "Autonomie protéique accrue"],
+    text: "En système laitier breton, le mélange RGA-trèfle blanc valorise le climat océanique doux et humide. Le trèfle fixe l’azote atmosphérique et en transfère une fraction aux graminées compagnes via la rhizodéposition et le recyclage au pâturage, réduisant la dépendance à l’ammonitrate.",
+    ref: "Lüscher et al. (2014) ; Chambre d’Agriculture de Bretagne"
+  },
+  {
+    tag: "Bretagne · Grandes cultures & Polyculture (Côtes-d’Armor / Morbihan)",
+    title: "2. Féverole (hiver ou printemps) ou pois en rotation céréalière",
+    metrics: ["Fixation : 100–200 kg N/ha", "Économie blé suivant : 30–50 kg N/ha", "0 kg N minéral sur la culture"],
+    text: "Introduite avant un blé tendre d’hiver, la féverole ou le pois protéagineux produit des graines riches en protéines sans engrais azoté et laisse un reliquat azoté minéralisable permettant de réduire la dose d’azote du blé suivant de 30 à 50 unités/ha.",
+    ref: "Peoples et al. (2009) ; Guinet et al. (2020)"
+  },
+  {
+    tag: "Bretagne · Bassins versants & Directive Nitrates",
+    title: "3. Couverts d’interculture à base de légumineuses (vesce, trèfle incarnat, féverole)",
+    metrics: ["Piégeage nitrates : 40–80 kg N/ha", "Restitution maïs : 20–40 kg N/ha", "Qualité de l’eau"],
+    text: "Dans les bassins versants bretons soumis aux enjeux de qualité de l’eau, l’association d’une graminée (avoine/seigle) et d’une légumineuse piège les nitrates à l’automne et restitue de l’azote organique au printemps pour le maïs ensilage suivant.",
+    ref: "Fustec et al. (2010) ; Jensen et al. (2012)"
+  },
+  {
+    tag: "Bretagne · Élevage laitier (Ille-et-Vilaine / Morbihan)",
+    title: "4. Luzerne pure ou associée (prairie de fauche 3 ans)",
+    metrics: ["Fixation : 200–300 kg N/ha/an", "Chaulage requis : pH > 6,2", "Forte autonomie alimentaire"],
+    text: "Sur les sols limoneux ou granitiques bretons naturellement acides, la réussite de la luzerne exige un chaulage préalable (pH > 6,2 pour la survie d’Ensifer meliloti et la disponibilité du molybdène) ainsi qu’une inoculation.",
+    ref: "Anglade et al. (2015) ; Chambre d’Agriculture de Bretagne"
+  },
+  {
+    tag: "France · Sud-Ouest & Vallée du Rhône",
+    title: "5. Soja irrigué en culture de printemps (Gers / Haute-Garonne)",
+    metrics: ["Fixation : 80–200 kg N/ha", "Inoculation Bradyrhizobium", "Teneur protéines : 38–40 %"],
+    text: "En zones plus chaudes avec accès à l’irrigation, le soja inoculé avec Bradyrhizobium japonicum produit localement des graines riches en protéines sans fertilisation azotée minérale, sous réserve d’un suivi hydrique en floraison.",
+    ref: "Herridge et al. (2008) ; Terres Inovia"
+  }
+];
+$('cas').innerHTML = `<div class="bzh-grid">` + CAS_BZH.map(c => `
+  <div class="bzh-card">
+    <span class="bzh-tag">${c.tag}</span>
+    <h3 style="margin:4px 0 6px">${c.title}</h3>
+    <div class="bzh-metrics">${c.metrics.map(m => `<span class="bzh-pill">${m}</span>`).join('')}</div>
+    <p class="s" style="margin:8px 0">${c.text}</p>
+    <div><span class="cite">${c.ref}</span></div>
+  </div>`).join('') + `</div>`;
+
+/* MODULE 11 : JEU 4 CHOIX */
+function gm() {
+  const l = +g1.value, i = +g2.value, n = +g3.value, res = +g4.value;
+  g3v.textContent = `${n} kg/ha`;
+  const fix = Math.round(l ? [0,150,175,240][l] * (i ? 1 : .35) / (1 + (n / 100) ** 2) * (res ? 1.05 : 0.9) : 0);
+  const eng = l ? n : 180;
+  const marge = Math.round([1150,960,940,1060][l] - (l && i ? 30 : 0) - eng * 1.85 - (l && !i ? 130 : 0) + (res ? 25 : -40));
+  const aut = Math.min(100, Math.round(fix / 2.2 + (l ? 25 : 0) + (res ? 8 : 0)));
+  const prot = [5,60,72,85][l];
+  const ges = Math.round(1900 - fix * 4 - (l ? 280 : 0) - (res ? 90 : 0));
+  const R = [
+    ['Marge brute ≥ 800 €/ha', marge, marge >= 800],
+    ['Autonomie azotée ≥ 50', aut, aut >= 50],
+    ['Autonomie protéique ≥ 40', prot, prot >= 40],
+    ['GES ≤ 1500 kg CO₂e/ha', ges, ges <= 1500]
+  ];
+  gr.innerHTML = `<p style="margin:0 0 10px">Azote fixé estimé : <b>${fix} kg N/ha</b> · Engrais N : <b>${eng} kg N/ha</b> <span class="cite">(Anglade et al., 2015 ; Lüscher et al., 2014)</span></p>` +
+    R.map(x => `<p style="margin:6px 0" class="${x[2]?'ok':'ko'}">${x[2]?'✔':'✘'} ${x[0]} : <b>${x[1]}</b></p>`).join('');
+}
+gm();
+
+/* MODULE 12 : 10 QUESTIONS */
+const QZ = [
+  ["Quelle entité réduit réellement le diazote (N₂) dans la symbiose légumineuse-bactérie ?",["La plante seule","Les bactéroïdes bactériens","Les champignons mycorhiziens"],1,"Les bactéroïdes portent la nitrogénase (Udvardi & Poole, 2013)."],
+  ["Quelle est la proportion approximative de N₂ dans l’atmosphère ?",["21 %","78 %","0,04 %"],1,"L’air contient environ 78 % de N₂ (Herridge et al., 2008)."],
+  ["Pourquoi N₂ est-il peu réactif chimiquement ?",["Il est soluble dans l’eau","Sa liaison triple N≡N est très énergétique à rompre","C’est un gaz rare"],1,"La rupture de N≡N nécessite ~945 kJ/mol (Herridge et al., 2008)."],
+  ["Quel signal moléculaire bactérien est reconnu par les récepteurs racinaires ?",["Les facteurs Nod","Les nitrates","L’éthylène"],0,"Les facteurs Nod sont des lipo-chito-oligosaccharides (Oldroyd et al., 2011)."],
+  ["Quel est le rôle du cordon d’infection ?",["Transporter l’eau vers les feuilles","Guider les bactéries vers le cortex racinaire","Fixer le CO₂"],1,"Il forme un canal tubulaire guidant les bactéries (Oldroyd et al., 2011)."],
+  ["Quel est le rôle de la léghémoglobine ?",["Synthétiser l’amidon","Réguler l’oxygène libre pour protéger la nitrogénase","Fixer le potassium"],1,"Elle maintient un faible O₂ libre tout en alimentant la respiration (Udvardi & Poole, 2013)."],
+  ["Que signifie %Ndfa ?",["Part de l’azote de la plante issue de l’air","Taux de nitrate dans le sol","Rendement en graines"],0,"Nitrogen derived from the atmosphere (Anglade et al., 2015)."],
+  ["Quel effet a un apport excessif d’azote minéral sur la fixation symbiotique ?",["Il la stimule fortement","Il l’inhibe ou la réduit","Il n’a aucun effet"],1,"L’azote minéral disponible freine la fixation symbiotique (Oldroyd et al., 2011)."],
+  ["Pourquoi 100 kg N fixés ne donnent-ils pas 100 kg N disponibles pour la culture suivante ?",["Une part est exportée par la récolte et une autre réorganisée","L’azote s’évapore dans l’air","La plante rejette tout"],0,"Récolte et matière organique du sol retiennent une partie de l’azote (Peoples et al., 2009 ; Anglade et al., 2015)."],
+  ["Où interviennent les bactéries Nitrobacter dans le cycle de l’azote ?",["Dans la nitrification au sol (NO₂⁻ → NO₃⁻)","Dans la photosynthèse foliaire","Dans la fixation de N₂ dans la graine"],0,"Elles oxydent les nitrites en nitrates dans le sol (Kuypers et al., 2018)."]
+];
+$('qz').innerHTML = QZ.map((q,i) => `<div class="c-sub"><b>${i+1}. ${q[0]}</b>` +
+  q[1].map((o,j) => `<label class="quiz-opt"><input type="radio" name="q${i}" onchange="ans(${i},${j})"> <span>${o}</span></label>`).join('') +
+  `<div id="qa${i}" class="s" style="margin-top:8px"></div></div>`).join('') + `<p id="sc" style="font-weight:700;color:var(--emerald)"></p>`;
+const AN = {};
+function ans(i,j) {
+  AN[i] = j == QZ[i][2];
+  $('qa'+i).innerHTML = (AN[i] ? '<span class="ok">✔ Correct.</span> ' : '<span class="ko">✘ Incorrect.</span> ') + QZ[i][3];
+  sc.textContent = 'Score : ' + Object.values(AN).filter(Boolean).length + ' / ' + QZ.length;
+}
+
+/* MODULE 13 : BIBLIOGRAPHIE VERIFIEE */
+const RF = [
+  ["Oldroyd G. E. D. et al.","2011","The rules of engagement in the legume–rhizobial symbiosis","Annual Review of Genetics, 45, 119–144","https://doi.org/10.1146/annurev-genet-110410-132549"],
+  ["Udvardi M., Poole P. S.","2013","Transport and metabolism in legume–rhizobia symbioses","Annual Review of Plant Biology, 64, 781–805","https://doi.org/10.1146/annurev-arplant-050312-120235"],
+  ["Herridge D. F. et al.","2008","Global inputs of biological nitrogen fixation in agricultural systems","Plant and Soil, 311(1–2), 1–18","https://doi.org/10.1007/s11104-008-9668-3"],
+  ["Peoples M. B. et al.","2009","The contributions of nitrogen-fixing crop legumes to the productivity of agricultural systems","Symbiosis, 48(1–3), 1–17","https://doi.org/10.1007/s13199-009-0014-1"],
+  ["Fustec J. et al.","2010","Nitrogen rhizodeposition of legumes. A review","Agronomy for Sustainable Development, 30(1), 57–66","https://doi.org/10.1051/agro/2009003"],
+  ["Anglade J. et al.","2015","Relationships for estimating N₂ fixation in legumes in Europe","Ecosphere, 6(3), 1–24","https://doi.org/10.1890/14-0666.1"],
+  ["Guinet M. et al.","2020","Nitrogen benefits of ten legume pre-crops for wheat","European Journal of Agronomy, 120, 126151","https://doi.org/10.1016/j.eja.2020.126151"],
+  ["Masson-Boivin C., Sachs J. L.","2018","Symbiotic nitrogen fixation by rhizobia—the roots of a success story","Current Opinion in Plant Biology, 44, 7–15","https://doi.org/10.1016/j.pbi.2017.12.001"],
+  ["Ladha J. K. et al.","2016","Global nitrogen budgets in cereals: A 50-year assessment","Scientific Reports, 6, 19355","https://doi.org/10.1038/srep19355"],
+  ["Jensen E. S. et al.","2012","Legumes for mitigation of climate change","Agronomy for Sustainable Development, 32(2), 329–364","https://hal.science/hal-00930656"],
+  ["Kuypers M. M. M. et al.","2018","The microbial nitrogen-cycling network","Nature Reviews Microbiology, 16(5), 263–276","https://doi.org/10.1038/nrmicro.2018.9"],
+  ["Lüscher A. et al.","2014","Potential of legume-based grassland–livestock systems in Europe","Grass and Forage Science, 69(2), 206–228","https://doi.org/110.1111/gfs.12124".replace('110.1111','10.1111')],
+  ["Terres Inovia","2023","Fiches techniques : Féverole, Pois protéagineux, Soja","Terres Inovia","https://www.terresinovia.fr/"],
+  ["Chambre d’Agriculture de Bretagne","2023","Prairies multi-espèces, luzerne et couverts en Bretagne","Chambres d’Agriculture de Bretagne","https://bretagne.chambres-agriculture.fr/"]
+];
+$('rf2').innerHTML = '<thead><tr><th>Auteurs / Organisme</th><th>Année</th><th>Titre de la publication</th><th>Revue / Source</th><th>Lien vérifié</th></tr></thead><tbody>' +
+  RF.map(x => `<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td><a href="${x[4]}" target="_blank" rel="noopener">Accéder</a></td></tr>`).join('') + `</tbody>`;
+
+function em(v) {
+  v = +v; e1.textContent = `${v} kJ/mol`;
+  const br = v >= 945, sp = br ? Math.min(75, (v - 945) * 2 + 30) : 0, rest = Math.max(0, 1 - v / 945);
+  mol.classList.toggle('vib', v > 450 && !br);
+  const x1 = 135 - sp, x2 = 225 + sp;
+  const ln = br ? '' : [38,46,54].map(y => `<path d="M${x1+22} ${y}H${x2-22}" stroke="#fbbf24" stroke-width="${2+4*rest}" opacity="${.25+.75*rest}" stroke-linecap="round"/>`).join('');
+  mol.innerHTML = `<rect width="360" height="115" fill="#0b1511"/><circle cx="${x1}" cy="46" r="22" fill="#0284c7"/><circle cx="${x2}" cy="46" r="22" fill="#0284c7"/>${ln}<text x="${x1-5}" y="51" fill="#fff" font-size="14" font-weight="700">N</text><text x="${x2-5}" y="51" fill="#fff" font-size="14" font-weight="700">N</text>`;
+  ev.textContent = br ? 'Liaison rompue à 945 kJ/mol.' : 'Liaison intacte : N₂ inutilisable.';
+}
+
+/* EXPORT PDF CONDENSE SUR EXACTEMENT 2 PAGES A4 AVEC SCHÉMA BILAN */
+function exportCondensedPDF() {
+  const sheet = $('pdfExportSheet');
+  sheet.innerHTML = `
+  <div style="width: 210mm; background:#ffffff; color:#0f172a; font-family: Georgia, 'Times New Roman', serif;">
+    <!-- PAGE 1 : FONDEMENTS, SYMBIOSE, QUANTIFICATION & CAS BRETONS -->
+    <div style="height: 295mm; padding: 11mm 13mm; box-sizing: border-box; overflow: hidden; page-break-after: always; break-after: page;">
+      <div style="border-bottom: 2px solid #047857; padding-bottom: 5px; margin-bottom: 8px; display:flex; justify-content:space-between; align-items:baseline;">
+        <div>
+          <div style="font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #047857; letter-spacing: 0.05em;">Cours condensé · Agronomie &amp; Physiologie végétale</div>
+          <h1 style="font-size: 15.5pt; margin: 2px 0; color: #0f172a;">Fixation biologique de l’azote (FBN) — Page 1 / 2</h1>
+        </div>
+        <span style="font-size: 8.5pt; color: #475569;">BTS ACD · ACSE · Licences pro</span>
+      </div>
+
+      <h2 style="font-size: 11pt; color: #047857; margin: 6px 0 3px;">1. Paradoxe du N₂ et mise en place de la symbiose</h2>
+      <p style="margin: 0 0 5px; font-size: 9.2pt; line-height: 1.38;">N₂ représente 78 % de l’air mais exige ~945 kJ/mol pour rompre sa liaison triple <i>(Herridge et al., 2008)</i>. Les bactéries symbiotiques (<i>Rhizobium, Bradyrhizobium, Ensifer</i>) fixent N₂ en NH₄⁺ dans les nodosités <i>(Oldroyd et al., 2011)</i> : (1) sécrétion de <b>flavonoïdes</b> ; (2) émission des <b>facteurs Nod</b> ; (3) reconnaissance LysM-RLK, oscillations Ca²⁺ et courbure du poil absorbant ; (4) <b>cordon d’infection</b> guidant les bactéries vers le cortex ; (5) <b>organogenèse de la nodosité</b> et différenciation en bactéroïdes <i>(Masson-Boivin &amp; Sachs, 2018)</i>.</p>
+
+      <h2 style="font-size: 11pt; color: #047857; margin: 6px 0 3px;">2. Biochimie, léghémoglobine et facteurs limitants</h2>
+      <p style="margin: 0 0 5px; font-size: 9.2pt; line-height: 1.38;">La <b>léghémoglobine</b> (rose) maintient une faible concentration en O₂ libre pour protéger la <b>nitrogénase</b> tout en assurant la respiration des bactéroïdes ; l’azote est ensuite assimilé via le cycle GS/GOGAT et exporté (acides aminés / uréides) <i>(Udvardi &amp; Poole, 2013)</i>. Le <b>molybdène</b> (cofacteur FeMo) et le <b>phosphore</b> (ATP) sont clés ; en sol acide (pH &lt; 5,8), la disponibilité du Mo baisse <i>(Jensen et al., 2012)</i>.</p>
+
+      <h2 style="font-size: 11pt; color: #047857; margin: 6px 0 3px;">3. Quantification (%Ndfa) et restitution au sol</h2>
+      <p style="margin: 0 0 5px; font-size: 9.2pt; line-height: 1.38;">N fixé ≈ N aérien × (%Ndfa / 100) × 1,3 (incluant racines et rhizodépôts) <i>(Fustec et al., 2010 ; Anglade et al., 2015)</i>. Repères de fixation : luzerne 150–350, trèfle blanc 50–250, féverole 80–250, pois 50–180, soja 50–300 kg N/ha/an. Une part est exportée par la récolte ; le reste se minéralise progressivement à partir des résidus (~30–50 % en N+1) <i>(Peoples et al., 2009 ; Guinet et al., 2020)</i>.</p>
+
+      <h2 style="font-size: 11pt; color: #047857; margin: 6px 0 4px;">4. Cas d’étude agronomiques en Bretagne</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.32;">
+        <thead>
+          <tr style="background: #ecfdf5;">
+            <th style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left;">Contexte / Système</th>
+            <th style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left;">Repère FBN / Effet N</th>
+            <th style="border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left;">Conduite &amp; enjeux</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;"><b>RGA – Trèfle blanc</b> (laitier)</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">120–200 kg N/ha/an</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">Climat océanique favorable, baisse d’ammonitrate <i>(Lüscher et al., 2014)</i>.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;"><b>Féverole / Pois</b> (rotation)</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">80–220 kg N/ha (−30–50 uN blé)</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">0 engrais N, diversification et protéines <i>(Guinet et al., 2020)</i>.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;"><b>Couverts légumineuses</b></td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">Piégeage + restitution 20–40 uN</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">Bassins versants / Directive Nitrates <i>(Fustec et al., 2010)</i>.</td>
+          </tr>
+          <tr>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;"><b>Luzerne</b> (3 ans)</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">200–300 kg N/ha/an</td>
+            <td style="border: 1px solid #cbd5e1; padding: 4px 6px;">Chaulage (pH &gt; 6,2) sur sols acides + inoculation <i>(Anglade et al., 2015)</i>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGE 2 : SCHÉMA BILAN COMPLET DE L'AZOTE, ÉQUATION & RÉFÉRENCES -->
+    <div style="height: 295mm; padding: 11mm 13mm; box-sizing: border-box; overflow: hidden;">
+      <div style="border-bottom: 2px solid #047857; padding-bottom: 5px; margin-bottom: 8px; display:flex; justify-content:space-between; align-items:baseline;">
+        <div>
+          <div style="font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #047857; letter-spacing: 0.05em;">Schéma de synthèse · Cycle de l’azote</div>
+          <h2 style="font-size: 15pt; margin: 2px 0; color: #0f172a;">Schéma bilan : le parcours complet de l’azote (N₂) — Page 2 / 2</h2>
+        </div>
+        <span style="font-size: 8.5pt; color: #475569;">FBN · Symbiose · Minéralisation</span>
+      </div>
+
+      <div style="margin: 6px 0 8px;">
+        ${renderCycleBilanSVG(true)}
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #047857; border-radius:6px; padding:7px 10px; margin-bottom:8px; font-size:9pt; line-height:1.35;">
+        <b>Équation bilan de la réduction du diazote :</b> N₂ + 8 H⁺ + 8 e⁻ + 16 ATP → 2 NH₃ + H₂ + 16 ADP + 16 Pᵢ <i>(Udvardi &amp; Poole, 2013)</i>.<br>
+        <b>Vigilance agronomique :</b> un excès d’azote minéral freine la nodulation ; la fauche/restitution des feuilles et résidus alimente ensuite l’ammonification puis la nitrification (<i>Nitrosomonas</i> → <i>Nitrobacter</i> → NO₃⁻) <i>(Kuypers et al., 2018)</i>.
+      </div>
+
+      <h3 style="font-size: 10.5pt; color: #047857; margin: 4px 0 3px;">Références scientifiques et techniques essentielles</h3>
+      <ul style="font-size: 8.1pt; line-height: 1.3; padding-left: 15px; margin: 0; color:#1e293b;">
+        <li>Herridge D. F. et al. (2008). Global inputs of biological nitrogen fixation in agricultural systems. <i>Plant and Soil</i>, 311, 1–18.</li>
+        <li>Peoples M. B. et al. (2009). Contributions of nitrogen-fixing crop legumes to agricultural systems. <i>Symbiosis</i>, 48, 1–17.</li>
+        <li>Fustec J. et al. (2010). Nitrogen rhizodeposition of legumes. <i>Agron. Sustain. Dev.</i>, 30, 57–66.</li>
+        <li>Oldroyd G. E. D. et al. (2011). The rules of engagement in the legume–rhizobial symbiosis. <i>Annu. Rev. Genet.</i>, 45, 119–144.</li>
+        <li>Udvardi M., Poole P. S. (2013). Transport and metabolism in legume–rhizobia symbioses. <i>Annu. Rev. Plant Biol.</i>, 64, 781–805.</li>
+        <li>Lüscher A. et al. (2014). Potential of legume-based grassland–livestock systems in Europe. <i>Grass Forage Sci.</i>, 69, 206–228.</li>
+        <li>Anglade J. et al. (2015). Relationships for estimating N₂ fixation in legumes in Europe. <i>Ecosphere</i>, 6(3), 1–24.</li>
+        <li>Kuypers M. M. M. et al. (2018). The microbial nitrogen-cycling network. <i>Nat. Rev. Microbiol.</i>, 16, 263–276.</li>
+        <li>Guinet M. et al. (2020). Nitrogen benefits of ten legume pre-crops for wheat. <i>Eur. J. Agron.</i>, 120, 126151.</li>
+        <li>Chambre d’Agriculture de Bretagne &amp; Terres Inovia (2023). Référentiels prairies RGA-trèfle blanc, luzerne, couverts et protéagineux.</li>
+      </ul>
+    </div>
+  </div>`;
+
+  if (typeof html2pdf !== 'undefined') {
+    sheet.style.display = 'block';
+    const opt = {
+      margin: 0,
+      filename: 'Cours_Condense_FBN_2_Pages.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'] }
+    };
+    html2pdf().set(opt).from(sheet).save().then(() => {
+      sheet.style.display = 'none';
+    }).catch(() => {
+      sheet.style.display = 'none';
+      window.print();
+    });
+  } else {
+    window.print();
+  }
+}
+
+em(0);
+go(0);
+setTimeout(updateNavArrows, 100);
+</script>
+</body>
+</html>
