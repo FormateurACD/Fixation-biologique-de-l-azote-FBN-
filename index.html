@@ -586,6 +586,11 @@ details[open] summary::after { content: "−"; }
 @keyframes pul { 50% { transform: scale(1.45); opacity: 0.6; } }
 @keyframes wig { 50% { transform: translate(3px, -2px) rotate(9deg); } }
 #chain .step-node rect { transition: all 0.2s ease; }
+#chain .bio-flow-particles circle { filter: drop-shadow(0 0 4px currentColor); }
+#chain .step-node:focus rect { stroke: #fff7ad; stroke-width: 3; }
+#chain .step-node:hover rect { filter: brightness(1.16) drop-shadow(0 0 6px rgba(255,255,255,.25)); }
+#chain .step-node.selected rect { stroke: #fff7ad; stroke-width: 3; filter: drop-shadow(0 0 7px rgba(253,224,71,.35)); }
+@media (prefers-reduced-motion: reduce) { #chain .bio-flow-particles, #chain animate, #chain animateMotion { display: none !important; } }
 #chain .step-node:hover rect { filter: brightness(1.14); }
 #chain .step-node.selected rect { stroke: #fde047; stroke-width: 2.5; }
 
@@ -1178,6 +1183,24 @@ function buildChainSVG() {
     <circle r="4.5" fill="#fde047"><animateMotion dur="${durATP}" begin="1.1s" repeatCount="indefinite" path="M 215 154 L 265 154"/></circle>
     <circle r="4.5" fill="#fb7185"><animateMotion dur="${durLeg}" repeatCount="indefinite" path="M 215 240 L 265 174"/></circle>
     <circle r="5" fill="#34d399"><animateMotion dur="${durOut}" repeatCount="indefinite" path="M 490 140 L 535 88 L 632 88 L 632 262"/></circle>
+  </g>
+
+  <!-- Mise en évidence du bactéroïde et du complexe enzymatique -->
+  <ellipse cx="378" cy="214" rx="78" ry="38" fill="#082f2a" fill-opacity=".72" stroke="#6ee7b7" stroke-opacity=".5" stroke-width="1.5"/>
+  <ellipse cx="378" cy="214" rx="68" ry="29" fill="none" stroke="#34d399" stroke-opacity=".45" stroke-dasharray="3 5">
+    <animate attributeName="stroke-opacity" values=".2;.8;.2" dur="3s" repeatCount="indefinite"/>
+  </ellipse>
+  <circle cx="378" cy="207" r="20" fill="#10b981" stroke="#d1fae5" stroke-width="2" filter="url(#softGlow)">
+    <animate attributeName="r" values="17;21;17" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="378" y="205" text-anchor="middle" fill="#052e26" font-size="7.5" font-weight="900">NITROGÉ-</text>
+  <text x="378" y="214" text-anchor="middle" fill="#052e26" font-size="7.5" font-weight="900">NASE</text>
+  <text x="378" y="248" text-anchor="middle" fill="#d1fae5" font-size="9" font-weight="700">Bactéroïde actif</text>
+  <g class="bio-flow-particles">
+    <circle r="3.5" fill="#38bdf8"><animateMotion dur="2.5s" repeatCount="indefinite" path="M300 190 Q335 165 357 198"/></circle>
+    <circle r="3.5" fill="#fde047"><animateMotion dur="2.1s" begin=".7s" repeatCount="indefinite" path="M300 218 Q340 250 358 218"/></circle>
+    <circle r="3.2" fill="#fb7185"><animateMotion dur="2.8s" begin=".4s" repeatCount="indefinite" path="M420 245 Q400 225 398 218"/></circle>
+    <circle r="3.8" fill="#34d399"><animateMotion dur="2.6s" begin="1s" repeatCount="indefinite" path="M400 206 Q455 170 500 145"/></circle>
   </g>
 
   <!-- Nœuds cliquables -->
